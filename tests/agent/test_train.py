@@ -250,6 +250,13 @@ def test_rate_limited_run_list_pauses_the_train_with_exit_zero(capsys):
     assert run.mutations() == []
 
 
+def test_rate_limited_run_with_failed_release_still_exits_one(capsys):
+    prs = [pr(2, merge="BEHIND")]
+    run = Gh(prs, approved(*prs), fail=("run", "list"), stderr="HTTP 403: API rate limit exceeded")
+    assert train.run_train(ENV, run, releaser=lambda: None) == 1
+    assert "train paused: GitHub API rate limit" in capsys.readouterr().out
+
+
 def test_nothing_is_approved_without_approver_name():
     prs = [pr(2, merge="BEHIND")]
     run = Gh(prs, approved(*prs))
