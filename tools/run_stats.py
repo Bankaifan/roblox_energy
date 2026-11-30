@@ -24,6 +24,7 @@ EXEC_NAME = re.compile(r"(.+\.yml)__(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)\.json")
 CLAUDE_MARK = "claude-code-action"
 # Heuristic (design 0014): a failed run whose failed-step log mentions a limit or rate error. Not a guarantee.
 LIMIT_RE = re.compile(r"rate.?limit|usage limit|too many requests|\b429\b", re.IGNORECASE)
+TURN_CAP_RE = re.compile(r"reported a successful result after \d+ turns")
 ROLES = {"orchestrator.yml": "orchestrator", "agent-dev.yml": "dev", "agent-fix.yml": "fix",
          "agent-review.yml": "review", "agent-security-review.yml": "security review", "scout.yml": "scout",
          "unblocker.yml": "unblocker", "rule-keeper.yml": "rule keeper", "intake.yml": "intake"}
@@ -135,7 +136,9 @@ GENERIC_RE = re.compile(r"^Process completed with exit code \d+\.?$")
 
 def failure_class(log):
     """Normalized first error annotation of a failed model run (digits become #), or None. Limit or rate errors are
-    not a role failure and give None. Heuristic (design 0015): same text = same class.
+    not a role failure and give None. A run that stopped at its --max-turns cap after a successful result is a budget
+    stop, not a role failure either (#438: 61 runs of one class, `Claude reported a successful result after N turns`).
+    Heuristic (design 0015): same text = same class.
     Only a line the runner marks `##[error]` counts. `gh run view --log-failed` returns the whole job log, with every
     step script and the model prompt echoed in it; any line that merely contains "error" or "failed" made unrelated
     failures one class (#749, #762). The bare `Process completed with exit code N` is no class either."""
@@ -146,6 +149,8 @@ def failure_class(log):
         if not text.startswith(ERROR_MARK):
             continue
         text = text[len(ERROR_MARK):].strip()
+        if TURN_CAP_RE.search(text):
+            return None
         if text and not GENERIC_RE.match(text):
             return re.sub(r"\d+", "#", text.lower())[:120]
     return None
