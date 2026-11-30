@@ -57,6 +57,14 @@
     {
       "path": "tests/agent/test_agent_dev_workflow.py",
       "reason": "issue 439: test for the 150 turn cap of every dev run; to be proposed to the template"
+    },
+    {
+      "path": "tools/train.py",
+      "reason": "issue 367: a failed agent-fix run list skips conflict fixes for this run instead of ending the train; to be proposed to the template"
+    },
+    {
+      "path": "tests/agent/test_train.py",
+      "reason": "issue 367: test that a failed agent-fix run list does not stop the train"
     }
   ]
 }
