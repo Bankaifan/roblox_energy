@@ -205,6 +205,16 @@ def test_failure_class_normalizes_and_skips_limit_and_empty_logs():
     assert rs.failure_class("job\tstep\t2026-11-08T08:01:00Z all good\n") is None
 
 
+def test_turn_cap_stop_is_no_failure_class_whatever_the_turn_numbers():
+    """#438: 61 runs in 4 weeks had the same first error line, a turn cap after a successful result, with other numbers."""
+    cap = "job\tstep\t2026-11-24T09:43:57Z ##[error]Claude reported a successful result after {} turns, exceeding the configured maximum of 60\n"
+    assert rs.failure_class(cap.format(67)) is None
+    assert rs.failure_class(cap.format(103)) is None
+    unblock = "job\tstep\t2026-11-26T09:21:38Z ##[error]Claude reported a successful result after 11 turns, exceeding the configured maximum of 10\n"
+    assert rs.failure_class(unblock) is None
+    assert rs.failure_class("job\tstep\t2026-11-08T08:01:00Z ##[error]Claude failed to run the tests\n") == "claude failed to run the tests"
+
+
 def test_failure_class_is_the_first_error_annotation_only():
     """agent-template #749 and #762: `gh run view --log-failed` returns the whole job log. The echoed step script
     (`echo "::error::..."`, also with the escape in caret form) and the echoed model prompt contain "error" and
