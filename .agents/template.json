@@ -33,6 +33,22 @@
     {
       "path": "tests/agent/test_dispatch.py",
       "reason": "issue 370: tests for the dispatch retry and give-up path"
+    },
+    {
+      "path": "tools/run_stats.py",
+      "reason": "issue 438: a turn-cap stop is no failure class; to be proposed to the template"
+    },
+    {
+      "path": "tools/failure_watch.py",
+      "reason": "issue 438: unblocker joins the turn-cap list of the failure watch; to be proposed to the template"
+    },
+    {
+      "path": "tests/agent/test_failure_watch.py",
+      "reason": "issue 438: tests for the unblocker turn cap in the failure watch"
+    },
+    {
+      "path": "tests/agent/test_quota_advisor.py",
+      "reason": "issue 438: test adjusted for the turn-cap change in run_stats"
     }
   ]
 }
