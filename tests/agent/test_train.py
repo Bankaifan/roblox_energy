@@ -41,14 +41,14 @@ RUNNING = [{"status": "IN_PROGRESS", "conclusion": ""}]
 class Gh:
     """Fake gh: answers the calls train makes; `fail` is an argument prefix that raises CalledProcessError."""
 
-    def __init__(self, prs, reviews=None, fix_runs=(), fail=None):
+    def __init__(self, prs, reviews=None, fix_runs=(), fail=None, stderr="HTTP 500"):
         self.prs, self.reviews, self.fix_runs, self.fail = prs, reviews or {}, list(fix_runs), fail
-        self.calls, self.parked = [], []
+        self.calls, self.parked, self.stderr = [], [], stderr
 
     def __call__(self, *args):
         self.calls.append(args)
         if self.fail and tuple(args[:len(self.fail)]) == self.fail:
-            raise subprocess.CalledProcessError(1, ["gh", *args], stderr="HTTP 500")
+            raise subprocess.CalledProcessError(1, ["gh", *args], stderr=self.stderr)
         if args[:2] == ("pr", "list"):
             return json.dumps(self.prs)
         if args[:2] == ("issue", "list"):
@@ -239,6 +239,14 @@ def test_failed_rebase_is_reported_and_no_label_changes():
 def test_failed_pr_list_is_reported_and_changes_nothing():
     run = Gh([], fail=("pr", "list"))
     assert train.run_train(ENV, run) == 1
+    assert run.mutations() == []
+
+
+def test_rate_limited_run_list_pauses_the_train_with_exit_zero(capsys):
+    prs = [pr(2, merge="BEHIND")]
+    run = Gh(prs, approved(*prs), fail=("run", "list"), stderr="HTTP 403: API rate limit exceeded")
+    assert train.run_train(ENV, run) == 0
+    assert "train paused: GitHub API rate limit" in capsys.readouterr().out
     assert run.mutations() == []
 
 
