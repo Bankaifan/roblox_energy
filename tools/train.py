@@ -452,8 +452,12 @@ def run_train(env, run=status.gh, releaser=None, now=None, builder=None, repaire
         cands = candidates(prs, reviews_of, approver)
         waiting = {p["number"] for p in cands
                    if waiting_for_owner(p, reviews_of(p["number"]), approver, owner, required)}
-        fix_runs = jlist(run, "run", "list", "--workflow", "agent-fix.yml", "--limit", "5", "--json", "status")
-        fix_busy = any(r.get("status") in ACTIVE_RUN for r in fix_runs)
+        try:
+            fix_runs = jlist(run, "run", "list", "--workflow", "agent-fix.yml", "--limit", "5", "--json", "status")
+            fix_busy = any(r.get("status") in ACTIVE_RUN for r in fix_runs)
+        except subprocess.CalledProcessError as e:
+            print(f"agent-fix runs: not checked (gh exited {e.returncode}); no conflict fix starts this run")
+            fix_busy = True
         landed, hold = batch_step(run, repo, prs, cands, reviews_of, required, now or datetime.datetime.now(datetime.UTC),
                                   builder, env.get("TRAIN_BATCH") != "off",
                                   idle=not plan(cands, fix_busy, waiting, required)[0], approver=approver,
