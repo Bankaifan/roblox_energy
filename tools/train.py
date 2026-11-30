@@ -23,7 +23,7 @@ Model-free. The workflow (a later PR) runs it on push to main, on a schedule and
    lands. When main moves it is still rebased (BEHIND, even without auto-merge) or sent to agent-fix (DIRTY), so the
    owner approves the current head; the push re-runs the agent reviews. After his approval it is a normal candidate.
 6. Prints numbers and actions, never tokens. A failed gh call is reported and ends the run with exit 1, before
-   any label change of that run.
+   any label change of that run. A GitHub API rate limit pauses the run with exit 0: the next run retries.
 7. Batch (docs/decisions/0018-batch-train.md): two or more candidates that are green, carry no `risk:*` label, touch
    no docs/design/ file and whose files are pairwise disjoint (`batchable`) land as ONE PR on BATCH_BRANCH. No model:
    `build_batch` cherry-picks them onto main, the PR body records `Batch: #a@<sha7> ...` and their `Closes`/`Refs`
@@ -58,6 +58,7 @@ from pathlib import Path
 
 import agent_guard
 import branch_repair
+import ghcall
 import landed as landed_issues
 import pr_title
 import reapprove
@@ -485,6 +486,9 @@ def run_train(env, run=status.gh, releaser=None, now=None, builder=None, repaire
         if not rebase and not conflict:
             print(f"nothing to do; approved candidates: {len(cands)}, waiting for owner: {len(waiting)}")
     except subprocess.CalledProcessError as e:
+        if ghcall.rate_limited(e.stderr):
+            print("train paused: GitHub API rate limit; the next run retries")
+            return int(released is None)
         print(f"train stopped: a gh call exited {e.returncode}; this run changed no labels")
         return 1
     return int(released is None)  # a release that failed is a red run, but only after the train did its work
