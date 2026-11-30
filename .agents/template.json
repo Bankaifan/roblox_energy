@@ -49,6 +49,14 @@
     {
       "path": "tests/agent/test_quota_advisor.py",
       "reason": "issue 438: test adjusted for the turn-cap change in run_stats"
+    },
+    {
+      "path": ".github/workflows/agent-dev.yml",
+      "reason": "issue 439: every dev run gets the 150 turn cap; to be proposed to the template"
+    },
+    {
+      "path": "tests/agent/test_agent_dev_workflow.py",
+      "reason": "issue 439: test for the 150 turn cap of every dev run; to be proposed to the template"
     }
   ]
 }
