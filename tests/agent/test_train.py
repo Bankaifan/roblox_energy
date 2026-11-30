@@ -242,6 +242,15 @@ def test_failed_pr_list_is_reported_and_changes_nothing():
     assert run.mutations() == []
 
 
+def test_rate_limited_fix_run_list_does_not_stop_the_train(capsys):
+    prs = [pr(2, merge="BEHIND"), pr(5, merge="DIRTY")]
+    run = Gh(prs, approved(*prs), fail=("run", "list"))
+    assert train.run_train(ENV, run) == 0
+    assert ("pr", "update-branch", "2", "--rebase") in run.calls
+    assert not any(c[:2] == ("workflow", "run") for c in run.calls)
+    assert "agent-fix runs: not checked" in capsys.readouterr().out
+
+
 def test_nothing_is_approved_without_approver_name():
     prs = [pr(2, merge="BEHIND")]
     run = Gh(prs, approved(*prs))
