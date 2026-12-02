@@ -547,6 +547,18 @@ def test_unblocker_turn_cap_opens_no_issue_either():
     assert f.issues == {} and f.creates() == []
 
 
+def test_turn_cap_of_the_review_workflows_opens_no_issue_either():
+    f = Fake()
+    failing(f, 1, wf="agent-review.yml")
+    f.logs[1] = CAP_LOG
+    failing(f, 2, wf="agent-security-review.yml")
+    f.logs[2] = CAP_LOG.replace("64", "14").replace("60", "13")
+    actions, _ = tick(f)
+    assert actions == ["run 1: turn cap, 64 turns over the maximum of 60: no issue, no rerun",
+                       "run 2: turn cap, 14 turns over the maximum of 13: no issue, no rerun"]
+    assert f.issues == {} and f.creates() == []
+
+
 def test_other_claude_errors_and_other_workflows_keep_todays_rules():
     f = Fake()
     failing(f, 1, wf="agent-dev.yml")
