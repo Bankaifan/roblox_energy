@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.22] - 2026-12-02
+- Der Merge-Train wartet bei einem GitHub-API-Rate-Limit auf den nächsten Lauf, statt rot zu werden (#367).
+- Ein Agentenlauf, der sein Schritt-Limit erreicht hat, nachdem Claude ein Ergebnis geliefert hat, zählt nicht mehr als wiederkehrender Fehler (#438).
+- turn cap is no failure class, unblocker turn cap opens no issue
+- Entwicklerläufe dürfen 150 statt 60 Turns nutzen (Turn-Limit, #439).
+- Läufe der Review- und Security-Review-Workflows, die am Turn-Limit enden, erzeugen kein Fehler-Issue mehr.
+- Template-Sync 3b6364e von Hand übernommen (Action-Pin v1.0.290, Turn-Cap-Liste)
+
 ## [0.21] - 2026-11-30
 - Automerge-Schritt toleriert den Status "unstable" beim Aktivieren von Auto-Merge
 - Vorlagen-Sync auf Version 1.115: Prüfungen, Werkzeuge und Workflows der Vorlage übernommen, dazu Typprüfung mit mypy und Abdeckungsprüfung.
