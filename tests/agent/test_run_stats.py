@@ -93,3 +93,16 @@ def test_main_denied_prints_per_workflow(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "agent-dev.yml: 2" in out
     assert "Denied tool calls: 2" in out
+
+
+def error_line(message):
+    return f"dev\tRun\t2026-11-10T18:41:31.7423303Z ##[error]{message}\n"
+
+
+def test_failure_class_turn_cap_is_no_class():
+    assert s.failure_class(error_line("Claude reported a successful result after 63 turns, exceeding the configured maximum of 60")) is None
+    assert s.failure_class(error_line("Claude reported a successful result after 13 turns, exceeding the configured maximum of 12")) is None
+
+
+def test_failure_class_other_error_keeps_class():
+    assert s.failure_class(error_line("Tests failed in 3 files")) == "tests failed in # files"
