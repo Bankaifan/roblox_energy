@@ -178,7 +178,7 @@ jobs:
           # Nothing from an earlier run may be read as this run's note; the folder is kept out of git.
           rm -rf .agent-out && mkdir .agent-out && echo ".agent-out/" >> .git/info/exclude
       - id: claude
-        uses: anthropics/claude-code-action@eb56b6666facdbd501035f4a0269d8caee2e7a8b # v1.0.289
+        uses: anthropics/claude-code-action@b316733c35db57a22f891345e735bf74e2ed4ac8 # v1.0.291
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         with:
