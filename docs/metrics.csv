@@ -2,3 +2,4 @@ week,code_lines,modules,lines_by_lang,modules_by_lang,max_parallel_agent_prs,con
 2026-11-16,19468,178,python=19375;shell=93,python=175;shell=3,8,,1.11,3.2,
 2026-11-23,20222,180,python=20101;shell=121,python=177;shell=3,15,,1.21,11.7,
 2026-11-30,22595,197,python=22462;shell=133,python=194;shell=3,8,,1.11,1.2,
+2026-12-07,22768,197,python=22635;shell=133,python=194;shell=3,2,,1.1,1.0,
