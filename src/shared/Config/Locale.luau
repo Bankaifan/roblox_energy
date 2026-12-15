@@ -337,6 +337,7 @@ Locale.tables = {
 		["plantKind.Solar"] = "Solar power: follows the sun",
 		["plantKind.Wind"] = "Wind power: follows the weather",
 		["plantKind.Grundlast"] = "Base load: steady day and night",
+		["kick.sessionLost"] = "Your save moved to another server. Please rejoin.",
 	},
 	de = {
 		["language.en"] = "English",
@@ -667,6 +668,7 @@ Locale.tables = {
 		["plantKind.Solar"] = "Solarstrom: folgt der Sonne",
 		["plantKind.Wind"] = "Windstrom: folgt dem Wetter",
 		["plantKind.Grundlast"] = "Grundlast: gleichmäßig bei Tag und Nacht",
+		["kick.sessionLost"] = "Dein Spielstand ist auf einen anderen Server gewechselt. Bitte tritt erneut bei.",
 	},
 }
 
