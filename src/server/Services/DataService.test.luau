@@ -1,6 +1,6 @@
 --!strict
 -- DataService on ProfileStore.Mock (Bauplan, "Speichern"). Studio only: TestRunner runs it, Lune does not (it needs server
--- services). Players are plain tables: DataService reads only UserId, Name and Parent. Covers load, sync, release, a second
+-- services). Players are plain tables: DataService reads only UserId, Name, LocaleId and Parent, and calls Kick. Covers load, sync, release, a second
 -- load with the same run, a profile of a newer version (nil), a run with only the sell rule set, the user ID of the
 -- profile, and the kick of a session that ends from outside (not on a release by the game).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -90,8 +90,9 @@ return function(t)
 	DataService.release(sellPlayer, nil)
 	DataService.flush(10)
 
-	-- A session that ends while the profile is held (not through release) drops it and kicks the player in English.
+	-- A session that ends while the profile is held (not through release) drops it and kicks the player.
 	local lostPlayer = fakePlayer(9004)
+	lostPlayer.LocaleId = "de-de"
 	local kicked: any = nil
 	lostPlayer.Kick = function(_, message: string)
 		kicked = message
@@ -104,7 +105,8 @@ return function(t)
 		end
 		task.wait()
 	end
-	t.equal(kicked, "Your save moved to another server. Please rejoin.", "the player is kicked in English")
+	local German = "Dein Spielstand ist auf einen anderen Server gewechselt. Bitte tritt erneut bei."
+	t.equal(kicked, German, "the player is kicked in German")
 	t.equal(DataService.profileOf(lostPlayer), nil, "the lost profile is dropped")
 
 	-- A release by the game kicks nobody.
