@@ -30,6 +30,13 @@ return function(t, load)
 	t.equal(status.buyer, "", "no buyer after expiry")
 	t.equal(Boost.remaining(timer, 100 + 2 * seconds + 1), 0, "no time is left after expiry")
 
+	-- Owned: each buyer gets only the seconds of their own blocks, the running one counted from `now`.
+	t.equal(Boost.owned(timer, 200, "Anna"), seconds - 100, "Anna keeps what is left of her running block")
+	t.equal(Boost.owned(timer, 200, "Ben"), seconds, "Ben keeps his queued block")
+	t.equal(Boost.owned(timer, 100 + seconds + 50, "Anna"), 0, "Anna's block is over")
+	t.equal(Boost.owned(timer, 100 + seconds + 50, "Ben"), seconds - 50, "Ben's block runs now")
+	t.equal(Boost.owned(timer, 100 + 2 * seconds + 1, "Ben"), 0, "nothing is owned after expiry")
+
 	-- Several blocks run out in one jump of the clock: each starts where the previous one ended.
 	local jumped = Boost.new()
 	jumped = Boost.buy(jumped, 0, seconds, "Anna", cap)

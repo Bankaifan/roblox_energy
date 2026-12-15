@@ -34,6 +34,21 @@ function Boost.remaining(timer: Timer, now: number): number
 	return total
 end
 
+-- Seconds left of the blocks `buyer` bought: the running block if it is theirs plus every queued block of theirs.
+function Boost.owned(timer: Timer, now: number, buyer: string): number
+	local result = Boost.advance(timer, now)
+	local total = 0
+	if result.buyer == buyer then
+		total += math.max(0, result.ends - now)
+	end
+	for _, block in result.queue do
+		if block.buyer == buyer then
+			total += block.seconds
+		end
+	end
+	return total
+end
+
 -- The status for the HUD: active while a block runs, with its end time, buyer and the seconds still queued behind it.
 function Boost.status(timer: Timer, now: number): Status
 	local result = Boost.advance(timer, now)
