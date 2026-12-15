@@ -29,6 +29,9 @@ end
 -- one saved or undid. Without it, two receipts at once would build on each other's unsaved data.
 local receiving: { [number]: boolean } = {}
 
+-- The players whose saved boosters join has started again: only their profiles follow the timers.
+local resumed: { [Player]: boolean } = {}
+
 local function lockReceipts(userId: number)
 	while receiving[userId] do
 		task.wait()
@@ -153,13 +156,6 @@ local function credit(player: Player, receipt: any): Enum.ProductPurchaseDecisio
 		warn(`[PurchaseService] receipt {receipt.PurchaseId} for {offerId} refused: {status}`)
 		return NotProcessedYet
 	end
-	local boosterLength = boosterSeconds(offerId)
-	if boosterLength ~= nil and not BoostService.fits(player, offerId, boosterLength) then
-		warn(
-			`[PurchaseService] receipt {receipt.PurchaseId} for {offerId}: the booster stock is full, asked again later`
-		)
-		return NotProcessedYet
-	end
 	local sparks = Shop.packSparks(Catalogue, offerId)
 	if sparks > 0 and (addSparks == nil or not addSparks(player, sparks)) then
 		warn(`[PurchaseService] receipt {receipt.PurchaseId} for {offerId}: no run yet, asked again later`)
@@ -191,6 +187,7 @@ local function credit(player: Player, receipt: any): Enum.ProductPurchaseDecisio
 	end
 	if saveNow(profile, receipt.PurchaseId) then
 		-- No yield between the confirmed save and the start: the timer is the runtime truth, the profile the record.
+		local boosterLength = boosterSeconds(offerId)
 		if boosterLength ~= nil then
 			BoostService.start(player, offerId, boosterLength)
 		end
@@ -304,6 +301,7 @@ function PurchaseService.join(player: Player)
 		for _, entry in profile.Data.boosters do
 			BoostService.start(player, entry.kind, entry.left)
 		end
+		resumed[player] = true
 	end
 	PolicyService.paidItemsAllowed(player)
 	PurchaseService.checkPasses(player)
@@ -316,27 +314,35 @@ local function writeStock(profile: any, list: { any })
 	profile.Data = data
 end
 
--- The buyer leaves a running server: their Sunshine Hour stays with that server, their Turbo Feed-in is kept.
+-- The buyer leaves a running server: their Turbo Feed-in is kept, and their Sunshine Hour stays with the players still
+-- there. The last player out keeps it too, because the empty server closes.
 function PurchaseService.leave(player: Player)
 	local profile = DataService.profileOf(player)
-	if profile == nil then
+	local known = resumed[player]
+	resumed[player] = nil
+	if profile == nil or not known then
 		return
+	end
+	local others = false
+	for _, other in Players:GetPlayers() do
+		others = others or other ~= player
 	end
 	local kept = {}
 	for _, entry in BoostService.stock(player) do
-		if entry.kind ~= "sunshine" then
+		if entry.kind ~= "sunshine" or not others then
 			table.insert(kept, entry)
 		end
 	end
 	writeStock(profile, kept)
 end
 
--- Once a second the profile gets what is left of the boosters this player bought. Not while a receipt is in flight: its
--- new entry is in the profile before the timer starts, and a sync would drop it from the data being saved.
+-- Once a second the profile gets what is left of the boosters this player bought. Not before join has started the saved
+-- ones (the timers would still be empty), and not while a receipt is in flight: its new entry is in the profile before
+-- the timer starts, and a sync would drop it from the data being saved.
 local function syncBoosters()
 	for _, player in Players:GetPlayers() do
 		local profile = DataService.profileOf(player)
-		if profile ~= nil and not receiving[player.UserId] then
+		if profile ~= nil and resumed[player] and not receiving[player.UserId] then
 			local ok, err = pcall(function()
 				local list = BoostService.stock(player)
 				local stored = profile.Data.boosters
