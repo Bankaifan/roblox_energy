@@ -362,64 +362,79 @@ local function styleExtras(extras: any, flags: any): any
 	return extras
 end
 
+-- One player's step of the second; Session.tick runs it under pcall so one failing player stops nobody else.
+local function step(
+	remotes: { [string]: RemoteEvent },
+	player: Player,
+	state: any,
+	phase: any,
+	weather: any,
+	dt: number
+)
+	-- Each player has their own factor: the Sunshine Hour is for everyone, the Turbo Feed-in is the owner's.
+	local env = envFor(phase, weather, player)
+	-- Auto Crank (pass): the server cranks for the owner while online; hand cranks count against the same limit.
+	local profile = DataService.profileOf(player)
+	if profile ~= nil then
+		local cranks, carry =
+			Shop.autoCranks(profile.Data, Catalogue, dt, handCranks[player] or 0, crankCarry[player] or 0)
+		crankCarry[player] = carry
+		for _ = 1, cranks do
+			state = GameCore.apply(state, { type = "Crank" }, env)
+		end
+	end
+	handCranks[player] = 0
+	-- Auto-build: the core checks the pass and the switch; the timer is the server's.
+	local setting = state.rules.autobuild
+	if env.autoBuild == true and setting ~= nil and setting.on and autoBuildDue(player) then
+		state = GameCore.apply(state, { type = "AutoBuild" }, env)
+	end
+	local nextState = GameCore.tick(state, env, dt)
+	states[player] = nextState
+	DataService.sync(player, nextState)
+	LeaderboardService.observe(player, nextState.level, nextState.runEarned)
+	local view = GameCore.view(nextState, env)
+	if profile ~= nil then
+		view.crankOutput = GameCore.crankOutput(nextState, env, Shop.crankSpeed(profile.Data, Catalogue))
+		PlotService.setCrankOutput(player, view.crankOutput)
+	end
+	local storage = view.storage
+	PlotService.update(player, nextState.plants, {
+		stage = storage.stage,
+		control = storage.controlOwned, -- the board stands once U21 is owned; wiring it is what unlocks the rules
+		fill = storage.fill,
+		paint = nextState.paint,
+		golden = nextState.pnodes.S6 == true,
+		founder = profile ~= nil and profile.Data.passes.founder == true,
+		mega = profile ~= nil and profile.Data.passes.mega_battery == true,
+	}, nextState.land)
+	LandService.refresh(player, nextState)
+	ToolService.refresh(player, nextState.land or config.land.start)
+	PlotPublicService.tick(remotes, player, nextState)
+	local flags = if profile ~= nil then Cosmetics.flags(profile.Data.passes, profile.Data.cosmetics or {}) else nil
+	if flags ~= nil then
+		PlotService.style(player, flags)
+	end
+	TutorialService.observe(remotes, player, nextState)
+	remotes.Delta:FireClient(player, {
+		coins = nextState.coins,
+		rate = (nextState.lifetimeEarned - state.lifetimeEarned) / dt,
+		charge = nextState.storage.charge,
+		turbo = BoostService.turboRemaining(player),
+		skip = GameCore.yield(nextState, SKIP_SECONDS, env), -- what a Time Skip would give now (shop card)
+		extras = styleExtras(PurchaseService.extras(player, os.clock() - (started[player] or os.clock())), flags),
+		view = view,
+	})
+end
+
 -- Once per second: every run gets one step of `dt` seconds.
 function Session.tick(remotes: { [string]: RemoteEvent }, dt: number)
 	local phase, weather = Env.update(remotes)
 	for player, state in states do
-		-- Each player has their own factor: the Sunshine Hour is for everyone, the Turbo Feed-in is the owner's.
-		local env = envFor(phase, weather, player)
-		-- Auto Crank (pass): the server cranks for the owner while online; hand cranks count against the same limit.
-		local profile = DataService.profileOf(player)
-		if profile ~= nil then
-			local cranks, carry =
-				Shop.autoCranks(profile.Data, Catalogue, dt, handCranks[player] or 0, crankCarry[player] or 0)
-			crankCarry[player] = carry
-			for _ = 1, cranks do
-				state = GameCore.apply(state, { type = "Crank" }, env)
-			end
+		local ok, err = pcall(step, remotes, player, state, phase, weather, dt)
+		if not ok then
+			warn(`[Session] step of {player.Name} failed: {err}`)
 		end
-		handCranks[player] = 0
-		-- Auto-build: the core checks the pass and the switch; the timer is the server's.
-		local setting = state.rules.autobuild
-		if env.autoBuild == true and setting ~= nil and setting.on and autoBuildDue(player) then
-			state = GameCore.apply(state, { type = "AutoBuild" }, env)
-		end
-		local nextState = GameCore.tick(state, env, dt)
-		states[player] = nextState
-		DataService.sync(player, nextState)
-		LeaderboardService.observe(player, nextState.level, nextState.runEarned)
-		local view = GameCore.view(nextState, env)
-		if profile ~= nil then
-			view.crankOutput = GameCore.crankOutput(nextState, env, Shop.crankSpeed(profile.Data, Catalogue))
-			PlotService.setCrankOutput(player, view.crankOutput)
-		end
-		local storage = view.storage
-		PlotService.update(player, nextState.plants, {
-			stage = storage.stage,
-			control = storage.controlOwned, -- the board stands once U21 is owned; wiring it is what unlocks the rules
-			fill = storage.fill,
-			paint = nextState.paint,
-			golden = nextState.pnodes.S6 == true,
-			founder = profile ~= nil and profile.Data.passes.founder == true,
-			mega = profile ~= nil and profile.Data.passes.mega_battery == true,
-		}, nextState.land)
-		LandService.refresh(player, nextState)
-		ToolService.refresh(player, nextState.land or config.land.start)
-		PlotPublicService.tick(remotes, player, nextState)
-		local flags = if profile ~= nil then Cosmetics.flags(profile.Data.passes, profile.Data.cosmetics or {}) else nil
-		if flags ~= nil then
-			PlotService.style(player, flags)
-		end
-		TutorialService.observe(remotes, player, nextState)
-		remotes.Delta:FireClient(player, {
-			coins = nextState.coins,
-			rate = (nextState.lifetimeEarned - state.lifetimeEarned) / dt,
-			charge = nextState.storage.charge,
-			turbo = BoostService.turboRemaining(player),
-			skip = GameCore.yield(nextState, SKIP_SECONDS, env), -- what a Time Skip would give now (shop card)
-			extras = styleExtras(PurchaseService.extras(player, os.clock() - (started[player] or os.clock())), flags),
-			view = view,
-		})
 	end
 end
 
