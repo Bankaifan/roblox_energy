@@ -32,16 +32,13 @@ function BoostService.buyTurbo(player: Player): boolean
 end
 
 -- Starts or queues a block of `seconds` bought by this player, without the cap: the purchase is paid and saved, and
--- Core/Shop.purchase has checked the buyer's own stock. False for an unknown kind.
-function BoostService.start(player: Player, kind: string, seconds: number): boolean
+-- Core/Shop.purchase has checked the buyer's own stock. An unknown kind starts nothing.
+function BoostService.start(player: Player, kind: string, seconds: number)
 	if kind == "sunshine" then
 		sunshine = Boost.buy(sunshine, now(), seconds, player.Name, math.huge)
-		return true
 	elseif kind == "turbo" then
 		turbo[player] = Boost.buy(turbo[player] or Boost.new(), now(), seconds, player.Name, math.huge)
-		return true
 	end
-	return false
 end
 
 -- What the profile keeps for this player: the seconds left of the Sunshine Hours they bought and of their Turbo
