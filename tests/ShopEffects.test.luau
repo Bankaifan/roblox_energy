@@ -224,6 +224,28 @@ return function(t, load)
 	t.equal(autoBuilt(base), 1e6, "without the Smart Hub the auto-build does nothing")
 	t.truthy(autoBuilt(owned("smart_hub")) < 1e6, "Smart Hub: the auto-build pays for a plant")
 
+	-- Permanent nodes P3 (auto-build) and P8 (third rule) work without the pass; a profile without pnodes is as before.
+	local function withNodes(nodes: any): any
+		local profile = Data.template()
+		profile.pnodes = nodes
+		return profile
+	end
+	local function setAuto(profile: any): boolean
+		local _, ok =
+			GameCore.apply(run(), { type = "SetRule", rule = "autobuild", th = 0.2, on = true }, envOf(profile))
+		return ok
+	end
+	t.truthy(setAuto(withNodes({ P3 = true })) and not setAuto(base), "P3 unlocks the auto-build switch")
+	t.truthy(autoBuilt(withNodes({ P3 = true })) < 1e6, "P3: the auto-build pays for a plant")
+	t.equal(autoBuilt(withNodes({ P8 = true })), 1e6, "P8 alone does not unlock the auto-build")
+	t.equal(Shop.envValues(withNodes({ P8 = true }), Catalogue, false, false).ruleSlots, 3, "P8 opens 3 rule slots")
+	t.truthy(thirdRule(withNodes({ P8 = true })) and not thirdRule(base), "P8 opens the third rule slot")
+	t.truthy(not thirdRule(withNodes({ P3 = true })), "P3 alone does not open the third rule slot")
+	local bare: any = Data.template()
+	bare.pnodes = nil
+	local bareEnv = Shop.envValues(bare, Catalogue, false, false)
+	t.truthy(bareEnv.autoBuild == false and bareEnv.ruleSlots == nil, "a profile without pnodes gives neither")
+
 	-- Forecast charging: when the next weather pays 1.5 times, the storage charges although the price sells now.
 	local hub = envOf(owned("smart_hub"))
 	hub.phase = Config.phases[3] -- evening: the price factor passes the sell threshold
