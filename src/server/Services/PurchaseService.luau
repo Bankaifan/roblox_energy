@@ -319,6 +319,21 @@ local function writeStock(profile: any, list: { any })
 	profile.Data = data
 end
 
+-- The players of this server. Roblox's list by default; the Studio test sets its own (its players are plain tables that
+-- Players does not know). nil restores Roblox's list.
+local listPlayers: (() -> { any })? = nil
+
+function PurchaseService.setPlayerList(list: (() -> { any })?)
+	listPlayers = list
+end
+
+local function playersNow(): { any }
+	if listPlayers ~= nil then
+		return listPlayers()
+	end
+	return Players:GetPlayers()
+end
+
 -- The buyer leaves a running server: their Turbo Feed-in is kept, and their Sunshine Hour stays with the players still
 -- there. The last player out keeps it too, because the empty server closes. With a receipt in flight nothing is written:
 -- its new entry is not in the timers yet.
@@ -330,7 +345,7 @@ function PurchaseService.leave(player: Player)
 		return
 	end
 	local others = false
-	for _, other in Players:GetPlayers() do
+	for _, other in playersNow() do
 		others = others or other ~= player
 	end
 	local kept = {}
@@ -345,8 +360,8 @@ end
 -- Once a second the profile gets what is left of the boosters this player bought. Not before join has started the saved
 -- ones (the timers would still be empty), and not while a receipt is in flight: its new entry is in the profile before
 -- the timer starts, and a sync would drop it from the data being saved.
-local function syncBoosters()
-	for _, player in Players:GetPlayers() do
+function PurchaseService.syncBoosters()
+	for _, player in playersNow() do
 		local profile = DataService.profileOf(player)
 		if profile ~= nil and resumed[player] and not receiving[player.UserId] then
 			local ok, err = pcall(function()
@@ -413,7 +428,7 @@ function PurchaseService.start()
 	task.spawn(function()
 		while true do
 			task.wait(1)
-			syncBoosters()
+			PurchaseService.syncBoosters()
 		end
 	end)
 end
