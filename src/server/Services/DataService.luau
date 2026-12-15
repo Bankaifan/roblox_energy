@@ -51,6 +51,7 @@ function DataService.load(player: Player): (any?, number)
 	end
 	profile.Data = migrated
 	profiles[player] = profile
+	profile:AddUserId(player.UserId)
 	return Data.toState(migrated), Data.awaySeconds(migrated.lastSeen, os.time())
 end
 
