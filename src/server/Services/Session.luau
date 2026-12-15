@@ -222,6 +222,9 @@ function Session.start(player: Player)
 	end
 end
 
+-- True once Session.close ran: the server shuts down, so a leaving buyer's Sunshine Hour is kept in the profile as last synced.
+local closing = false
+
 function Session.stop(player: Player)
 	local state = states[player]
 	states[player] = nil
@@ -233,6 +236,9 @@ function Session.stop(player: Player)
 	handCranks[player] = nil
 	crankCarry[player] = nil
 	lastAutoBuild[player] = nil
+	if not closing then
+		PurchaseService.leave(player)
+	end
 	BoostService.forget(player)
 	LeaderboardService.forget(player)
 	PlotPublicService.forget(player)
@@ -243,6 +249,7 @@ end
 
 -- Shutdown: every run is written and released, then the saves are awaited (BindToClose allows about 30 s).
 function Session.close()
+	closing = true
 	for player, state in states do
 		states[player] = nil
 		if started[player] ~= nil then
