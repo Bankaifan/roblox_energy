@@ -8,12 +8,14 @@ local Catalogue = require(Shared:WaitForChild("Config"):WaitForChild("Shop") :: 
 local DataService = require(script.Parent.DataService) :: any
 local PurchaseService = require(script.Parent.PurchaseService) :: any
 local PolicyService = require(script.Parent.PolicyService) :: any
+local BoostService = require(script.Parent.BoostService) :: any
 
 local PRODUCT_ID = 880001 -- stands in for the Sunshine Hour's Roblox ID, during this test only
 local Granted = Enum.ProductPurchaseDecision.PurchaseGranted
 local NotYet = Enum.ProductPurchaseDecision.NotProcessedYet
 
 return function(t)
+	BoostService.reset()
 	local sunshine: any
 	for _, offer in Catalogue.offers do
 		if offer.id == "sunshine" then
@@ -35,6 +37,7 @@ return function(t)
 	-- Loaded: the receipt is granted once and credited once, the same receipt again changes nothing.
 	t.truthy(DataService.load(player) ~= nil, "the profile loads")
 	t.equal(PurchaseService.receive(player, receipt), Granted, "the receipt is granted")
+	t.truthy(BoostService.sunshineStatus().active, "the bought Sunshine Hour runs")
 	local data = DataService.profileOf(player).Data
 	t.equal(#data.boosters, 1, "one Sunshine Hour in the queue")
 	t.equal(data.boosters[1].kind, "sunshine", "the queue holds the Sunshine Hour")
@@ -135,4 +138,5 @@ return function(t)
 	t.equal(PurchaseService.shopVisible(player), false, "the shop is hidden for that player")
 
 	sunshine.robloxId = placeholder
+	BoostService.reset()
 end
