@@ -3,12 +3,15 @@
 -- load starts the session and migrates the saved profile (Migrations/Steps); sync copies the run into the profile
 -- before ProfileStore's autosave; release saves and unlocks on leave and on shutdown. In Studio the profiles go to their own
 -- DataStore (STUDIO_STORE_NAME), so test progress survives a restart and the live saves stay untouched. Without Studio API
--- access ProfileStore falls back to memory. A live server uses the DataStore of STORE_NAME.
+-- access ProfileStore falls back to memory. A live server uses the DataStore of STORE_NAME. When ProfileStore ends a session
+-- from outside (another server took the lock over, or the lock was lost), the player is kicked: without a profile nothing is saved.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Data = require(Shared:WaitForChild("Core"):WaitForChild("Data") :: ModuleScript) :: any
 local Steps = require(Shared:WaitForChild("Migrations"):WaitForChild("Steps") :: ModuleScript) :: any
+local Config = Shared:WaitForChild("Config")
+local Locale = require(Config:WaitForChild("Locale") :: ModuleScript) :: any
 local ProfileStore = require(script.Parent.Parent.Vendor.ProfileStore) :: any
 
 local STORE_NAME = "PowerGrid_Profiles"
@@ -51,6 +54,17 @@ function DataService.load(player: Player): (any?, number)
 	end
 	profile.Data = migrated
 	profiles[player] = profile
+	profile:AddUserId(player.UserId)
+	-- DataService.release clears profiles[player] before it ends the session, so only an end from outside gets here.
+	profile.OnSessionEnd:Connect(function()
+		if profiles[player] ~= profile then
+			return
+		end
+		profiles[player] = nil
+		if not ProfileStore.IsClosing and player.Parent ~= nil then
+			player:Kick(Locale.t("kick.sessionEnded", Locale.resolve(player.LocaleId)))
+		end
+	end)
 	return Data.toState(migrated), Data.awaySeconds(migrated.lastSeen, os.time())
 end
 
