@@ -1,8 +1,8 @@
 --!strict
 -- Server boosters (Bauplan.md, sections 3 and 4): one Sunshine Hour for the whole server, one Turbo Feed-in per player.
 -- The rules live in Core/Boost; this service keeps the timers in memory (server time) and answers Env and Session. A
--- bought booster (PurchaseService) is checked with fits and started with start. stock gives the seconds still owned by a
--- buyer, which PurchaseService keeps in the profile so the rest comes back on the next visit.
+-- bought booster (PurchaseService) is started with start. stock gives the seconds still owned by a buyer, which
+-- PurchaseService keeps in the profile so the rest comes back on the next visit.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Boost = require(Shared:WaitForChild("Core"):WaitForChild("Boost") :: ModuleScript) :: any
@@ -31,20 +31,8 @@ function BoostService.buyTurbo(player: Player): boolean
 	return ok
 end
 
--- True when the timer of this kind (the server's Sunshine Hour, or this player's Turbo Feed-in) can take `seconds` more
--- within the stock cap. False for an unknown kind.
-function BoostService.fits(player: Player, kind: string, seconds: number): boolean
-	if kind == "sunshine" then
-		return Boost.remaining(sunshine, now()) + seconds <= Config.stockMaxSeconds
-	elseif kind == "turbo" then
-		local timer = turbo[player] or Boost.new()
-		return Boost.remaining(timer, now()) + seconds <= Config.stockMaxSeconds
-	end
-	return false
-end
-
--- Starts or queues a block of `seconds` bought by this player, without the cap: the purchase is already saved and the
--- cap was checked with fits. False for an unknown kind.
+-- Starts or queues a block of `seconds` bought by this player, without the cap: the purchase is paid and saved, and
+-- Core/Shop.purchase has checked the buyer's own stock. False for an unknown kind.
 function BoostService.start(player: Player, kind: string, seconds: number): boolean
 	if kind == "sunshine" then
 		sunshine = Boost.buy(sunshine, now(), seconds, player.Name, math.huge)
