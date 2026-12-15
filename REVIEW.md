@@ -15,7 +15,7 @@ Stand: 15.12.2026, `main` bei `8c65045` (Version 0.22). Geprüft ohne Roblox Stu
 | Prüfung | Ergebnis |
 |---|---|
 | `stylua --check src tests scripts sim` | sauber |
-| `selene` | 0 Fehler, 0 Warnungen, aber nur mit einer Ersatz-Bibliothek für die Roblox-Typen: Selene konnte die echte Roblox-Liste hier nicht herunterladen. Mit der echten Liste läuft Selene erst in der CI, und dort ist es für die PRs dieser Sitzung noch nicht gelaufen (siehe „Annahmen“). |
+| `selene` | 0 Fehler, 0 Warnungen, aber nur mit einer Ersatz-Bibliothek für die Roblox-Typen: Selene konnte die echte Roblox-Liste hier nicht herunterladen. Mit der echten Liste läuft Selene in der CI (`check-repo`); dort ist es für alle vier Korrektur-PRs grün. |
 | `lune run scripts/run-tests` | 43 bestanden, 0 fehlgeschlagen |
 | `rojo build` für `default.project.json` und `test.project.json` | beide gebaut |
 | `lune run scripts/balance` (ganze Kampagne, gut 4 Minuten) | läuft durch, `docs/balance` bleibt unverändert |
@@ -133,7 +133,8 @@ Nicht prüfbar ohne Studio: alles, was Roblox-Dienste braucht (DataStore, Market
 - `profile.sessions` und `profile.firstJoin` (`Data.luau:76-77`) werden anscheinend nie geschrieben (nicht abschließend geprüft).
 - `docs/design` zum Land nennt 185 Funken (es sind 215) und „Funken werden nie gegen Robux verkauft“ (es gibt Funken-Pakete).
 - Deutsche Texte uneinheitlich: Spaten/Schaufel, Münzen/Coins, Smart Hub/Smart-Zentrale, Leerzeichen vor „%“.
-- Mehrere Repo-Workflows schlagen fehl (offene Issues #462 bis #468). `strip-attribution` scheitert bei jedem Pull Request schon beim Start; siehe „Annahmen“.
+- Mehrere Repo-Workflows schlagen fehl (offene Issues #462 bis #468). `strip-attribution` scheitert bei jedem Pull Request schon beim Start (bei Issues läuft er); dadurch muss ein Fix-Lauf mit Modell die Herkunftszeile entfernen, was der Workflow gerade vermeiden sollte.
+- Lokal schlagen 3 Python-Tests in `tests/agent` fehl, weil sie die Git-Umgebung dieser Sitzung nicht vertragen; in der CI sind sie grün.
 
 ## Was sauber ist
 
@@ -197,6 +198,8 @@ Der Optimal-Bot braucht 13 bis 24 Minuten pro Stufe, das passt zum Bauplan (12 b
 | W2 Schutz der Server-Schleife | #473 | #476 |
 | W3 Sitzungsende beim Speichern | #474 | #477 |
 
+Stand der CI beim Schreiben: alle vier PRs grün, einschließlich der Luau-Prüfungen und der Balance-Kampagne. Der Review-Bot des Repos hat #475 und #476 freigegeben und verlangt bei #477 noch einen Studio-Test für den neuen Kick-Pfad; der Fix-Lauf des Repos dafür läuft. Das Review von #479 steht aus.
+
 Jeder PR wurde von einem Entwickler-Agenten geschrieben, von mir als Test-Rolle mit allen Werkzeugen geprüft und von einem getrennten Review-Agenten gelesen. Beim Booster-PR fand das Review zwei Wettlauf-Fehler (doppelter Start beim Beitritt, Verlust beim Verlassen während eines Kaufs); beide sind eingearbeitet. #476 und #479 ändern verschiedene Stellen derselben Datei `Session.luau`; die Reihenfolge beim Mergen ist egal.
 
 Nicht umgesetzt, obwohl ohne Studio machbar: W4, W6, W7, W9. Grund: Das Repo deckelt offene Pull Requests auf 5 (AGENTS.md). Mit den zwei schon offenen (#455, #461), den vier Korrekturen und diesem Bericht ist der Deckel bereits überschritten. W6 und W7 ändern außerdem die gemessenen Balance-Zahlen.
@@ -210,8 +213,8 @@ Nicht umgesetzt, obwohl ohne Studio machbar: W4, W6, W7, W9. Grund: Das Repo dec
   - Verlässt der Käufer einen laufenden Server, bleibt seine Sonnenstunde bei den verbleibenden Spielern. Geht er als Letzter, behält er den Rest (der leere Server schließt). Turbo behält er immer.
   - Fährt der Server herunter, bleibt der zuletzt gesicherte Stand im Profil (höchstens eine Sekunde alt).
   - Käufer werden über den Namen zugeordnet, wie es die Anzeige schon tat.
-- `check-repo` ist bei allen PRs dieser Sitzung rot, und zwar nur aus einem Grund: Die GitHub-Anbindung dieser Sitzung hängt an jeden PR-Text automatisch eine Herkunftszeile an. Ich kann sie nicht entfernen (sie wird bei jeder Änderung wieder angehängt). Der dafür gebaute Workflow `strip-attribution` scheitert bei Pull Requests schon beim Start (Issue #462). Commits und Dateien enthalten keine Herkunftszeilen.
-- Folge davon: `check-repo` bricht an dieser Stelle ab, bevor es `scripts/ci/luau-check.sh` erreicht. Die Luau-Prüfungen (StyLua, Selene mit echter Roblox-Liste, Lune-Tests, Balance-Kampagne, Rojo, luau-lsp) sind für diese PRs in der CI also noch nicht gelaufen. Lokal habe ich sie alle laufen lassen, Selene nur mit der Ersatz-Bibliothek. Die übrigen CI-Prüfungen (Python-Tests, Lint, Workflows, Secrets) sind grün.
+- Die GitHub-Anbindung dieser Sitzung hängt an jeden PR-Text automatisch eine Herkunftszeile an, die ich nicht entfernen kann. Auf `agent/…`-Zweigen entfernt sie der Fix-Lauf des Repos von selbst (Label `formfix`); das kostet je PR eine zusätzliche CI-Runde. Der eigentlich dafür gebaute Workflow `strip-attribution` scheitert bei Pull Requests schon beim Start (Issue #462). Commits und Dateien enthalten keine Herkunftszeilen.
+- Die Repo-Automatik hat die Zweige der PRs neu geschrieben (gleicher Inhalt, neue Commit-Nummern).
 - Dieser Bericht und `scripts/economy.luau` brauchen kein Changelog-Fragment (nichts für Spieler Sichtbares).
 
 ## Nur in Studio prüfbar
@@ -240,4 +243,3 @@ Nicht umgesetzt, obwohl ohne Studio machbar: W4, W6, W7, W9. Grund: Das Repo dec
 6. **Zeitsprung 20 Minuten oder 1 Stunde?** Der Bauplan nennt eine Stunde, eingebaut sind 20 Minuten. Empfehlung: 20 Minuten behalten (weniger Sprung im Fortschritt) und den Bauplan anpassen.
 7. **Wem gehört die Sonnenstunde, wenn der Käufer geht?** Jetzt bleibt sie beim Server, damit die anderen nicht plötzlich im Dunkeln stehen; nur der letzte Spieler nimmt den Rest mit. Empfehlung: so lassen. Die Alternative (sie geht immer mit dem Käufer) ist für den Käufer besser, für die Mitspieler überraschend.
 8. **Fehlende Pass-Antwort von Roblox:** Antwortet Roblox beim Beitritt nicht, fehlt dem Spieler sein Pass bis zum nächsten Beitritt. Empfehlung: im Hintergrund wiederholen (W4). Kein Risiko, nächster kleiner PR.
-9. **Herkunftszeile in den PR-Texten:** Die vier Korrekturen und dieser Bericht tragen im PR-Text eine automatisch angehängte Zeile, die deine Regel verbietet und `check-repo` rot macht. Solange sie dort steht, laufen in der CI auch die Luau-Prüfungen nicht. Empfehlung: Den Workflow `strip-attribution` reparieren (Issue #462), dann verschwindet sie von selbst. Schneller geht es, die zwei letzten Zeilen im PR-Text von Hand zu löschen; die Prüfung läuft danach neu.
