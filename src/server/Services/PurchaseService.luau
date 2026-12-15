@@ -115,6 +115,16 @@ function PurchaseService.setPlants(add: (Player, number, number) -> boolean)
 	addPlants = add
 end
 
+-- The seconds of a booster offer that joins the queue (Sunshine Hour, Turbo Feed-in), nil for any other offer.
+local function boosterSeconds(offerId: string): number?
+	for _, offer in Catalogue.offers do
+		if offer.id == offerId and offer.queued == true then
+			return offer.seconds
+		end
+	end
+	return nil
+end
+
 local function quoteCoins(player: Player, seconds: number): number?
 	if payout == nil or seconds <= 0 then
 		return 0
@@ -141,6 +151,13 @@ local function credit(player: Player, receipt: any): Enum.ProductPurchaseDecisio
 	end
 	if status ~= "granted" then
 		warn(`[PurchaseService] receipt {receipt.PurchaseId} for {offerId} refused: {status}`)
+		return NotProcessedYet
+	end
+	local boosterLength = boosterSeconds(offerId)
+	if boosterLength ~= nil and not BoostService.fits(player, offerId, boosterLength) then
+		warn(
+			`[PurchaseService] receipt {receipt.PurchaseId} for {offerId}: the booster stock is full, asked again later`
+		)
 		return NotProcessedYet
 	end
 	local sparks = Shop.packSparks(Catalogue, offerId)
@@ -173,6 +190,10 @@ local function credit(player: Player, receipt: any): Enum.ProductPurchaseDecisio
 		payout.apply(player, coins)
 	end
 	if saveNow(profile, receipt.PurchaseId) then
+		-- No yield between the confirmed save and the start: the timer is the runtime truth, the profile the record.
+		if boosterLength ~= nil then
+			BoostService.start(player, offerId, boosterLength)
+		end
 		return PurchaseGranted
 	end
 	warn(
@@ -279,9 +300,55 @@ function PurchaseService.join(player: Player)
 		local data = table.clone(profile.Data)
 		data.passes = {}
 		profile.Data = data
+		-- The boosters saved from an earlier visit run again (the timers live in memory only).
+		for _, entry in profile.Data.boosters do
+			BoostService.start(player, entry.kind, entry.left)
+		end
 	end
 	PolicyService.paidItemsAllowed(player)
 	PurchaseService.checkPasses(player)
+end
+
+-- Writes the boosters of this player as the timers hold them (clone, so the live Data table is not changed in place).
+local function writeStock(profile: any, list: { any })
+	local data = table.clone(profile.Data)
+	data.boosters = list
+	profile.Data = data
+end
+
+-- The buyer leaves a running server: their Sunshine Hour stays with that server, their Turbo Feed-in is kept.
+function PurchaseService.leave(player: Player)
+	local profile = DataService.profileOf(player)
+	if profile == nil then
+		return
+	end
+	local kept = {}
+	for _, entry in BoostService.stock(player) do
+		if entry.kind ~= "sunshine" then
+			table.insert(kept, entry)
+		end
+	end
+	writeStock(profile, kept)
+end
+
+-- Once a second the profile gets what is left of the boosters this player bought. Not while a receipt is in flight: its
+-- new entry is in the profile before the timer starts, and a sync would drop it from the data being saved.
+local function syncBoosters()
+	for _, player in Players:GetPlayers() do
+		local profile = DataService.profileOf(player)
+		if profile ~= nil and not receiving[player.UserId] then
+			local ok, err = pcall(function()
+				local list = BoostService.stock(player)
+				local stored = profile.Data.boosters
+				if #list > 0 or #stored > 0 then
+					writeStock(profile, list)
+				end
+			end)
+			if not ok then
+				warn(`[PurchaseService] booster sync for {player.Name} failed: {err}`)
+			end
+		end
+	end
 end
 
 -- The shop is shown only when the player may buy paid items (the policy answer of this session).
@@ -331,6 +398,12 @@ end
 function PurchaseService.start()
 	MarketplaceService.ProcessReceipt = processReceipt
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(PurchaseService.passFinished)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			syncBoosters()
+		end
+	end)
 end
 
 return PurchaseService
