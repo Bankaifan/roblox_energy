@@ -6,7 +6,7 @@ Stand: 15.12.2026, `main` bei `8c65045` (Version 0.22). Geprüft ohne Roblox Stu
 
 1. Das Fundament ist solide: Die Spiellogik liegt in einem reinen Kern, der Server rechnet jede Aktion selbst nach, und ich habe keinen Weg gefunden, wie ein Client sich Geld, Upgrades oder Käufe erschleichen kann.
 2. Ein kritischer Fehler: Gekaufte Sonnenstunden und Turbo-Einspeisungen wurden bezahlt und gespeichert, aber nie gestartet. Behoben in PR #479.
-3. Drei wichtige Fehler sind ebenfalls behoben (PRs #475, #476, #477): wirkungslose Funken-Knoten P3/P8, eine ungeschützte Server-Schleife und fehlende Reaktion, wenn ein anderer Server den Spielstand übernimmt.
+3. Drei wichtige Fehler sind ebenfalls behoben (PRs #475, #476 und Zweig `agent/474-session-end`): wirkungslose Funken-Knoten P3/P8, eine ungeschützte Server-Schleife und fehlende Reaktion, wenn ein anderer Server den Spielstand übernimmt.
 4. Die Balance trifft den ersten Netz-Ausbau für gemächliche Spieler (34 Minuten), danach stockt es für alle außer dem Optimal-Spieler: 36 bis 72 Minuten pro Stufe statt 12 bis 25. Booster lassen sich ohne Premium auf ×3 kombinieren, der Bauplan erlaubt ×2.
 5. Vor einer Veröffentlichung fehlen die Studio-Prüfungen (Testkauf, Zwei-Spieler-Test, Leistungsmessung); die Schritte stehen unten.
 
@@ -68,7 +68,7 @@ Nicht prüfbar ohne Studio: alles, was Roblox-Dienste braucht (DataStore, Market
 - Was passiert: Die Sekunden-Schleife lief ohne Fehlerschutz. Ein einziger Laufzeitfehler bei einem Spieler beendete sie für immer: keine Einnahmen, keine Anzeige, bis der Server neu startet.
 - Behebung: Jeder Spieler-Schritt läuft geschützt; ein Fehler wird gemeldet, die Schleife läuft weiter.
 
-**W3 – Spieler spielt ohne Speichern weiter, wenn ein anderer Server den Spielstand übernimmt** (behoben: PR #477)
+**W3 – Spieler spielt ohne Speichern weiter, wenn ein anderer Server den Spielstand übernimmt** (behoben auf Zweig `agent/474-session-end`, siehe „Behobene Befunde“)
 - Wo: `src/server/Services/DataService.luau:37-57`.
 - Was passiert: Endet die Sitzung von außen (Übernahme der Sperre), wird das Profil inaktiv. Niemand reagierte darauf, der Spieler spielte weiter, gespeichert wurde nichts mehr. Außerdem fehlte `AddUserId` für Löschanfragen nach DSGVO.
 - Behebung: Der Spieler wird mit einem Hinweis in seiner Sprache entfernt.
@@ -196,9 +196,9 @@ Der Optimal-Bot braucht 13 bis 24 Minuten pro Stufe, das passt zum Bauplan (12 b
 | K1 Booster starten | #471 | #479 |
 | W1 Funken-Knoten P3/P8 | #472 | #475 |
 | W2 Schutz der Server-Schleife | #473 | #476 |
-| W3 Sitzungsende beim Speichern | #474 | #477 |
+| W3 Sitzungsende beim Speichern | #474 | #477 (geschlossen), Zweig `agent/474-session-end` |
 
-Stand der CI beim Schreiben: alle vier PRs grün, einschließlich der Luau-Prüfungen und der Balance-Kampagne. Der Review-Bot des Repos hat #475 und #476 freigegeben und verlangt bei #477 noch einen Studio-Test für den neuen Kick-Pfad; der Fix-Lauf des Repos dafür läuft. Das Review von #479 steht aus.
+Stand beim Schreiben: Die CI war bei allen vier PRs grün, einschließlich der Luau-Prüfungen und der Balance-Kampagne. Der Review-Bot des Repos hat #475 und #476 freigegeben. Bei #479 verlangt er weitere Studio-Tests (Turbo-Kauf, Abgleich, Verlassen). Bei #477 verlangte er einen Studio-Test für den neuen Kick-Pfad; der Fix-Lauf des Repos erzeugte dazu keinen Commit, daraufhin hat die Repo-Automatik #477 geschlossen und die Aufgabe #474 neu gestartet. Die geprüfte Korrektur liegt weiter auf dem Zweig `agent/474-session-end`.
 
 Jeder PR wurde von einem Entwickler-Agenten geschrieben, von mir als Test-Rolle mit allen Werkzeugen geprüft und von einem getrennten Review-Agenten gelesen. Beim Booster-PR fand das Review zwei Wettlauf-Fehler (doppelter Start beim Beitritt, Verlust beim Verlassen während eines Kaufs); beide sind eingearbeitet. #476 und #479 ändern verschiedene Stellen derselben Datei `Session.luau`; die Reihenfolge beim Mergen ist egal.
 
@@ -225,7 +225,7 @@ Nicht umgesetzt, obwohl ohne Studio machbar: W4, W6, W7, W9. Grund: Das Repo dec
 4. **Zwei Spieler:** A kauft eine Sonnenstunde, B sieht Banner und Wirkung. A verlässt den Server: Bei B läuft sie weiter. A tritt neu bei: A bekommt sie nicht ein zweites Mal.
 5. **Letzter Spieler:** allein eine Sonnenstunde kaufen, nach zwei Minuten gehen, neu beitreten: der Rest (etwa 8 Minuten) läuft wieder an. Dabei im Protokoll prüfen, in welcher Reihenfolge `PlayerRemoving` und `BindToClose` feuern.
 6. **Funken-Knoten** (nach PR #475): P3 ohne Smart-Zentrale kaufen, der Auto-Ausbau-Schalter lässt sich einschalten und baut. P8 kaufen: der dritte Regelplatz und die Prognose-Regel sind verfügbar.
-7. **Spielstand-Übernahme** (nach PR #477): mit zwei Studio-Servern oder einem zweiten Gerät denselben Account auf einem zweiten Server anmelden. Der erste wird mit dem neuen Hinweis entfernt, in der richtigen Sprache.
+7. **Spielstand-Übernahme** (nach der Korrektur zu #474): mit zwei Studio-Servern oder einem zweiten Gerät denselben Account auf einem zweiten Server anmelden. Der erste wird mit dem neuen Hinweis entfernt, in der richtigen Sprache.
 8. **Fehlerschutz** (nach PR #476): In einem Testlauf im Schritt eines Spielers künstlich einen Fehler auslösen. Die Meldung erscheint im Protokoll, die anderen Spieler verdienen weiter.
 9. **Leistung Client:** MicroProfiler öffnen, auf `glowPlants` in `World.client` und auf den Markt bei geöffnetem Fenster achten (W11).
 10. **Leistung Server:** MicroProfiler auf `PlotService.update`; „Network Out“ mit 8 herumlaufenden Spielern messen (W10).
