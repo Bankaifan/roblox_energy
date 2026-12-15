@@ -39,6 +39,9 @@ local last = os.clock()
 while true do
 	task.wait(1)
 	local now = os.clock()
-	Session.tick(remotes, now - last)
+	local ok, err = pcall(Session.tick, remotes, now - last)
+	if not ok then
+		warn(`[Main] tick failed: {err}`)
+	end
 	last = now
 end
