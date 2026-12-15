@@ -1,7 +1,8 @@
 --!strict
 -- DataService on ProfileStore.Mock (Bauplan, "Speichern"). Studio only: TestRunner runs it, Lune does not (it needs server
 -- services). Players are plain tables: DataService reads only UserId, Name and Parent. Covers load, sync, release, a second
--- load with the same run, a profile of a newer version (nil), and a run with only the sell rule set.
+-- load with the same run, a profile of a newer version (nil), a run with only the sell rule set, the user ID of the
+-- profile, and the kick of a session that ends from outside (not on a release by the game).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Data = require(Shared:WaitForChild("Core"):WaitForChild("Data") :: ModuleScript) :: any
@@ -41,6 +42,7 @@ return function(t)
 	run.plants = { 5, 2, 0, 1, 0, 0 }
 	run.rules = { charge = { th = 0.7, on = true }, sell = { th = 1.5, on = false } }
 	t.truthy(DataService.load(player) ~= nil, "a new profile loads")
+	t.truthy(table.find(DataService.profileOf(player).UserIds, 9001) ~= nil, "the profile holds the user ID")
 	DataService.sync(player, run)
 	DataService.release(player, nil)
 	DataService.flush(10)
@@ -87,4 +89,32 @@ return function(t)
 	t.equal(sellBack.rules.charge, nil, "the charge rule stays unset")
 	DataService.release(sellPlayer, nil)
 	DataService.flush(10)
+
+	-- A session that ends while the profile is held (not through release) drops it and kicks the player in English.
+	local lostPlayer = fakePlayer(9004)
+	local kicked: any = nil
+	lostPlayer.Kick = function(_, message: string)
+		kicked = message
+	end
+	t.truthy(DataService.load(lostPlayer) ~= nil, "a profile loads for the outside end test")
+	DataService.profileOf(lostPlayer):EndSession()
+	for _ = 1, 200 do
+		if kicked ~= nil then
+			break
+		end
+		task.wait()
+	end
+	t.equal(kicked, "Your save moved to another server. Please rejoin.", "the player is kicked in English")
+	t.equal(DataService.profileOf(lostPlayer), nil, "the lost profile is dropped")
+
+	-- A release by the game kicks nobody.
+	local leftPlayer = fakePlayer(9005)
+	local leftKicked = false
+	leftPlayer.Kick = function()
+		leftKicked = true
+	end
+	t.truthy(DataService.load(leftPlayer) ~= nil, "a profile loads for the release test")
+	DataService.release(leftPlayer, nil)
+	DataService.flush(10)
+	t.equal(leftKicked, false, "a release by the game kicks nobody")
 end
