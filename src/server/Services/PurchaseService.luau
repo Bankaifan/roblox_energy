@@ -187,8 +187,10 @@ local function credit(player: Player, receipt: any): Enum.ProductPurchaseDecisio
 	end
 	if saveNow(profile, receipt.PurchaseId) then
 		-- No yield between the confirmed save and the start: the timer is the runtime truth, the profile the record.
+		-- Before join has run (a receipt Roblox sends again right at the join) the entry waits in the profile and join
+		-- starts it; after the buyer left it waits there for the next visit.
 		local boosterLength = boosterSeconds(offerId)
-		if boosterLength ~= nil then
+		if boosterLength ~= nil and resumed[player] then
 			BoostService.start(player, offerId, boosterLength)
 		end
 		return PurchaseGranted
@@ -292,6 +294,8 @@ end
 -- Join, after the profile loaded (Session.start): saved pass flags are cleared (a lost pass must not stay), the
 -- paid-item policy is asked once, then the passes are checked.
 function PurchaseService.join(player: Player)
+	-- Behind a receipt in flight, so its booster is started once: here from the profile, or by credit after this.
+	lockReceipts(player.UserId)
 	local profile = DataService.profileOf(player)
 	if profile ~= nil then
 		local data = table.clone(profile.Data)
@@ -303,6 +307,7 @@ function PurchaseService.join(player: Player)
 		end
 		resumed[player] = true
 	end
+	unlockReceipts(player.UserId)
 	PolicyService.paidItemsAllowed(player)
 	PurchaseService.checkPasses(player)
 end
@@ -315,12 +320,13 @@ local function writeStock(profile: any, list: { any })
 end
 
 -- The buyer leaves a running server: their Turbo Feed-in is kept, and their Sunshine Hour stays with the players still
--- there. The last player out keeps it too, because the empty server closes.
+-- there. The last player out keeps it too, because the empty server closes. With a receipt in flight nothing is written:
+-- its new entry is not in the timers yet.
 function PurchaseService.leave(player: Player)
 	local profile = DataService.profileOf(player)
 	local known = resumed[player]
 	resumed[player] = nil
-	if profile == nil or not known then
+	if profile == nil or not known or receiving[player.UserId] then
 		return
 	end
 	local others = false

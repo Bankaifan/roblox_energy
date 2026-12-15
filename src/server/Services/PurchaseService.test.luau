@@ -37,7 +37,6 @@ return function(t)
 	-- Loaded: the receipt is granted once and credited once, the same receipt again changes nothing.
 	t.truthy(DataService.load(player) ~= nil, "the profile loads")
 	t.equal(PurchaseService.receive(player, receipt), Granted, "the receipt is granted")
-	t.truthy(BoostService.sunshineStatus().active, "the bought Sunshine Hour runs")
 	local data = DataService.profileOf(player).Data
 	t.equal(#data.boosters, 1, "one Sunshine Hour in the queue")
 	t.equal(data.boosters[1].kind, "sunshine", "the queue holds the Sunshine Hour")
@@ -112,6 +111,11 @@ return function(t)
 	end
 	PurchaseService.join(player)
 	t.equal(next(DataService.profileOf(player).Data.passes), nil, "join clears the saved pass flags")
+	-- Boosters (issue #471): join starts the three saved Sunshine Hours, a receipt after it starts its own.
+	t.equal(BoostService.sunshineStatus().queued, 2 * sunshine.seconds, "join starts the saved Sunshine Hours again")
+	local fifth = { PlayerId = userId, PurchaseId = `pt-{userId}-5`, ProductId = PRODUCT_ID }
+	t.equal(PurchaseService.receive(player, fifth), Granted, "a receipt after the join is granted")
+	t.equal(BoostService.sunshineStatus().queued, 3 * sunshine.seconds, "and its Sunshine Hour joins the queue")
 	PurchaseService.checkPasses(player)
 	t.equal(DataService.profileOf(player).Data.passes.long_meter, nil, "a failed or trial check grants nothing")
 	PurchaseService.confirmPass = function(): boolean
