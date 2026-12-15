@@ -287,13 +287,19 @@ function LandService.follow(player: Player, plot: Plot, entry: Entry)
 	entry.prompt.Enabled = cell ~= nil and Toolbelt.inHand(land, entry.target, ToolService.equipped(player), Land, cell)
 end
 
+-- A broken entry fails every 0.15 s: warn only when the message changes.
+local lastWarning = ""
 task.spawn(function()
 	while true do
 		task.wait(0.15)
 		for player, plot in plots do
 			for _, entry in plot.entries do
 				if (type(entry.target) == "number" or entry.target == "align") and entry.possible then
-					LandService.follow(player, plot, entry)
+					local ok, err = pcall(LandService.follow, player, plot, entry)
+					if not ok and tostring(err) ~= lastWarning then
+						lastWarning = tostring(err)
+						warn(`[LandService] follow of {player.Name} failed: {err}`)
+					end
 				end
 			end
 		end
