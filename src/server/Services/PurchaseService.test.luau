@@ -172,7 +172,7 @@ return function(t)
 	local leaver: any = { UserId = userId + 1, Name = `leave{userId}`, Parent = true }
 	local stayer: any = { UserId = userId + 2, Name = `stay{userId}`, Parent = true }
 	local solo: any = { UserId = userId + 3, Name = `solo{userId}`, Parent = true }
-	local function receipt(buyer: any, product: number, tag: string): any
+	local function receiptOf(buyer: any, product: number, tag: string): any
 		return { PlayerId = buyer.UserId, PurchaseId = `pt-{buyer.UserId}-{tag}`, ProductId = product }
 	end
 	-- join asks Roblox for the passes; a failed or trial check grants nothing, so the check is stubbed for these joins.
@@ -187,9 +187,17 @@ return function(t)
 	end
 
 	-- Turbo Feed-in: the second one queues behind the running one, so the timer holds both blocks.
-	t.equal(PurchaseService.receive(leaver, receipt(leaver, PRODUCT_ID, "s")), Granted, "the Sunshine Hour is granted")
-	t.equal(PurchaseService.receive(leaver, receipt(leaver, TURBO_PRODUCT_ID, "t1")), Granted, "the Turbo is granted")
-	t.equal(PurchaseService.receive(leaver, receipt(leaver, TURBO_PRODUCT_ID, "t2")), Granted, "a second Turbo is granted")
+	t.equal(
+		PurchaseService.receive(leaver, receiptOf(leaver, PRODUCT_ID, "s")),
+		Granted,
+		"the Sunshine Hour is granted"
+	)
+	t.equal(PurchaseService.receive(leaver, receiptOf(leaver, TURBO_PRODUCT_ID, "t1")), Granted, "the Turbo is granted")
+	t.equal(
+		PurchaseService.receive(leaver, receiptOf(leaver, TURBO_PRODUCT_ID, "t2")),
+		Granted,
+		"a second Turbo is granted"
+	)
 	local turboLeft = BoostService.turboRemaining(leaver)
 	t.truthy(
 		turboLeft > 2 * turboOffer.seconds - 5 and turboLeft <= 2 * turboOffer.seconds,
@@ -213,7 +221,11 @@ return function(t)
 		PurchaseService.syncBoosters()
 		table.insert(seen, #DataService.profileOf(stayer).Data.boosters)
 	end
-	t.equal(PurchaseService.receive(stayer, receipt(stayer, SKIP_PRODUCT_ID, "k1")), Granted, "the Time Skip is granted")
+	t.equal(
+		PurchaseService.receive(stayer, receiptOf(stayer, SKIP_PRODUCT_ID, "k1")),
+		Granted,
+		"the Time Skip is granted"
+	)
 	t.equal(seen[1], 1, "the sync skips the player whose receipt is in flight")
 
 	-- The buyer leaves while others stay: the Sunshine Hour is dropped from the profile, the Turbo is kept.
@@ -229,7 +241,7 @@ return function(t)
 		table.insert(seen, #DataService.profileOf(stayer).Data.boosters)
 	end
 	t.equal(
-		PurchaseService.receive(stayer, receipt(stayer, SKIP_PRODUCT_ID, "k2")),
+		PurchaseService.receive(stayer, receiptOf(stayer, SKIP_PRODUCT_ID, "k2")),
 		Granted,
 		"a second Time Skip is granted"
 	)
@@ -239,9 +251,9 @@ return function(t)
 	present = { solo }
 	t.truthy(DataService.load(solo) ~= nil, "the profile loads for the last player")
 	PurchaseService.join(solo)
-	local soloSun = PurchaseService.receive(solo, receipt(solo, PRODUCT_ID, "s"))
+	local soloSun = PurchaseService.receive(solo, receiptOf(solo, PRODUCT_ID, "s"))
 	t.equal(soloSun, Granted, "the last player's Sunshine Hour is granted")
-	local soloTurbo = PurchaseService.receive(solo, receipt(solo, TURBO_PRODUCT_ID, "t"))
+	local soloTurbo = PurchaseService.receive(solo, receiptOf(solo, TURBO_PRODUCT_ID, "t"))
 	t.equal(soloTurbo, Granted, "the last player's Turbo is granted")
 	PurchaseService.leave(solo)
 	t.equal(#DataService.profileOf(solo).Data.boosters, 2, "the last player out keeps both boosters")
