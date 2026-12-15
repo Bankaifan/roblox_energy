@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Data = require(Shared:WaitForChild("Core"):WaitForChild("Data") :: ModuleScript) :: any
 local Steps = require(Shared:WaitForChild("Migrations"):WaitForChild("Steps") :: ModuleScript) :: any
+local Locale = require(Shared:WaitForChild("Config"):WaitForChild("Locale") :: ModuleScript) :: any
 local ProfileStore = require(script.Parent.Parent.Vendor.ProfileStore) :: any
 
 local STORE_NAME = "PowerGrid_Profiles"
@@ -52,6 +53,17 @@ function DataService.load(player: Player): (any?, number)
 	profile.Data = migrated
 	profiles[player] = profile
 	profile:AddUserId(player.UserId)
+	profile.OnSessionEnd:Connect(function()
+		-- A release by the game clears profiles[player] before the session ends. ProfileStore's own shutdown release
+		-- (IsClosing) is not an outside end either.
+		if profiles[player] ~= profile or ProfileStore.IsClosing then
+			return
+		end
+		profiles[player] = nil
+		if player.Parent ~= nil then
+			player:Kick(Locale.t("kick.sessionLost", Locale.resolve(player.LocaleId)))
+		end
+	end)
 	return Data.toState(migrated), Data.awaySeconds(migrated.lastSeen, os.time())
 end
 
