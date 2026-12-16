@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.23] - 2026-12-16
+- Eine gekaufte Sonnenstunde oder Turbo-Einspeisung startet jetzt wirklich, und ihr Rest kommt nach einem Server-Neustart zurück.
+- Die Funken-Knoten P3 (Auto-Ausbau) und P8 (dritte Regel) wirken jetzt wie beschrieben, auch ohne die Smart-Zentrale.
+- Ein Fehler bei einem einzelnen Spieler stoppt Einnahmen und Anzeige nicht mehr für den ganzen Server.
+- Wenn ein anderer Server deinen Spielstand übernimmt, wirst du mit einem Hinweis aus dem Spiel geworfen, statt ohne Speicherung weiterzuspielen.
+- Benutzer-ID am Profil, Kick bei fremdem Sitzungsende
+
 ## [0.22] - 2026-12-02
 - Der Merge-Train wartet bei einem GitHub-API-Rate-Limit auf den nächsten Lauf, statt rot zu werden (#367).
 - Ein Agentenlauf, der sein Schritt-Limit erreicht hat, nachdem Claude ein Ergebnis geliefert hat, zählt nicht mehr als wiederkehrender Fehler (#438).
