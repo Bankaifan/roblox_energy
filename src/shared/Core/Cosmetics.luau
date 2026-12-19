@@ -186,9 +186,9 @@ function Cosmetics.fireworksDue(before: any, after: any, fireworks: boolean): bo
 	return fireworks and wholeLevel(after) > wholeLevel(before)
 end
 
--- The server message of an expansion with fireworks.
-function Cosmetics.expansionNotice(owner: string, level: any): string
-	return `{owner} expanded the grid to level {wholeLevel(level)}!`
+-- The Notice payload of an expansion with fireworks: a Locale key and its values, each client words it in its language.
+function Cosmetics.expansionNotice(owner: string, level: any): { key: string, args: { owner: string, level: number } }
+	return { key = "notice.expansion", args = { owner = owner, level = wholeLevel(level) } }
 end
 
 -- The PlotPublic payload of one plot: the owner's name (the plot model carries it), the level, the count of each plant
