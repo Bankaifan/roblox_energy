@@ -12,6 +12,7 @@ local PlotService = require(script.Parent.PlotService)
 local LandService = require(script.Parent.LandService)
 local LeaderboardService = require(script.Parent.LeaderboardService)
 local TutorialService = require(script.Parent.TutorialService)
+local DataService = require(script.Parent.DataService)
 
 local FLOOD_LIMIT = 30
 local FLOOD_STRIKES = 3
@@ -41,7 +42,7 @@ local function receive(remotes: { [string]: RemoteEvent }, player: Player, name:
 		strikes[player] = (strikes[player] or 0) + 1
 		warn(`{player.Name} sent more than {FLOOD_LIMIT} messages in a second ({strikes[player]} of {FLOOD_STRIKES})`)
 		if strikes[player] >= FLOOD_STRIKES then
-			player:Kick(Locale.t("kick.flood", Locale.resolve(player.LocaleId)))
+			player:Kick(Locale.t("kick.flood", DataService.language(player)))
 		end
 	end
 	if count > FLOOD_LIMIT or tally(player, name, limit.per) > limit.max then
@@ -55,6 +56,8 @@ local function receive(remotes: { [string]: RemoteEvent }, player: Player, name:
 		Session.ready(remotes, player)
 	elseif action.type == "MarketOpened" then
 		TutorialService.marketOpened(player)
+	elseif action.type == "SetLanguage" then
+		Session.setLanguage(player, action.lang)
 	elseif action.type == "TutorialSkip" then
 		TutorialService.skip(remotes, player)
 	elseif action.type == "SetCosmetic" then
