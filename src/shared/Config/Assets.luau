@@ -178,9 +178,8 @@ Assets.COLUMN_GAP = 4
 
 -- Studs between stacked battery units: none, the units sit directly on each other.
 Assets.BATTERY_GAP = 0
--- Texture ids of the poster decals removed from the market (cola posters), and the part names removed whole.
+-- Texture ids of the poster decals removed from the market (cola posters).
 Assets.marketPosterTextures = { ["rbxassetid://7977205851"] = true }
-Assets.marketRemovedParts = { ["Floppa Cube"] = true, ["Floppa cube"] = true }
 
 -- True when the furniture piece has an entry and its file is present (`available` maps file name -> true).
 function Assets.useFurniture(name: string, available: { [string]: boolean }): boolean
