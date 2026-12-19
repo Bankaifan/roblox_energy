@@ -114,6 +114,14 @@ return function(t, load)
 	t.equal(Shop.generationMultiplier(sunny, Catalogue), 2, "sunshine: the generation ×2")
 	t.equal(Shop.incomeMultiplier(sunny, Catalogue), 1, "sunshine does not change the income")
 
+	-- Both boosters on: only the Turbo acts, the Sunshine Hour gives this player no extra generation.
+	local both = Shop.envValues(base, Catalogue, true, true)
+	t.equal(both.income, 2, "both boosters: the income ×2")
+	t.equal(both.boost, 1, "both boosters: no extra generation")
+	local premiumBoth = Shop.envValues(premium, Catalogue, true, true)
+	t.equal(premiumBoth.income, 3, "premium and both boosters: the income ×3")
+	t.equal(premiumBoth.boost, 1, "premium and both boosters: no extra generation")
+
 	-- The booster queue: one active booster, the others wait; advance takes the seconds off the front.
 	local queue = buy(base, "turbo") -- 900 seconds, then the sunshine below: 600 seconds
 	queue = buy(queue, "sunshine")
