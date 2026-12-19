@@ -49,7 +49,7 @@ local function buyer(
 	}
 end
 
--- clicks: cranks per second until `crankUntil` seconds of play; every: seconds between purchases;
+-- clicks: cranks per second until `crankUntil` seconds after the last expansion (or the start); every: seconds between purchases;
 -- rank: buy the shortest payback (true) or the cheapest affordable offer (false).
 Sim.BOTS = {
 	optimal = { clicks = 8, crankUntil = math.huge, every = 1, rank = true },
@@ -343,7 +343,7 @@ local function decide(bot: any, state: any, env: any, record: any): any
 		record.busy -= 1
 		return state
 	end
-	if bot.clicks > 0 and record.clock < bot.crankUntil then
+	if bot.clicks > 0 and record.clock - (record.stageAt[state.level] or 0) < bot.crankUntil then
 		state = crankBurst(state, env, bot.clicks)
 	end
 	if record.clock < 600 then
