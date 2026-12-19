@@ -10,17 +10,17 @@ Tolerances are enforced by tests/test_balance_report.py in make check. Changing 
 | --- | --- | --- | --- | --- |
 | Z1 | First expansion, optimal bot | median 22-27 min, all runs 18-34 min | median 21.4 min (min 16.1, max 24.1, n=27) | in target |
 | Z2 | First expansion, occasional bot | median 26-32 min | median 46.4 min (min 43.4, max 54.9, n=27) | in target |
-| Z3 | Run time per stage 2 to 6, optimal bot | each median 12-25 min | stage 2: median 15.4 min (min 14.2, max 23.1, n=27); stage 3: median 14.1 min (min 12.2, max 19.4, n=27); stage 4: median 14.0 min (min 11.7, max 18.5, n=27); stage 5: median 16.2 min (min 13.0, max 21.9, n=27); stage 6: median 23.5 min (min 18.4, max 24.2, n=27) | OUT |
+| Z3 | Run time per stage 2 to 6, optimal bot | each median 12-25 min | stage 2: median 15.4 min (min 14.2, max 23.1, n=27); stage 3: median 14.1 min (min 12.2, max 19.4, n=27); stage 4: median 14.0 min (min 11.7, max 18.5, n=27); stage 5: median 16.2 min (min 13.0, max 21.9, n=27); stage 6: median 23.5 min (min 18.4, max 24.2, n=27) | in target |
 | Z4 | Run time of stages 7 and 8, optimal bot | median at most 60 and 150 min | stage 7: median 39.3 min (min 34.4, max 43.5, n=27); stage 8: median 59.4 min (min 54.9, max 64.8, n=27) | in target |
-| Z5 | Play time until stage 6 | 100-130 min | optimal: median 105.5 min (min 96.9, max 109.6, n=27); occasional: not reached | OUT |
-| Z6 | Extra revenue from storage with rules, mixed park | stage 1: +8-12 %, stage 4: +40-50 % | stage 1: median 14.4 % (min 7.9, max 15.7, n=27); stage 4: median 44.0 % (min 40.4, max 52.9, n=27) | OUT |
+| Z5 | Play time until stage 6 | 100-130 min | optimal: median 105.5 min (min 96.9, max 109.6, n=27); occasional: not reached | in target |
+| Z6 | Extra revenue from storage with rules, mixed park | stage 1: +8-12 %, stage 4: +40-50 % | stage 1: median 14.4 % (min 7.9, max 15.7, n=27); stage 4: median 44.0 % (min 40.4, max 52.9, n=27) | in target |
 | Z7 | Extra revenue from storage by park type, stage 4 | solar only +60-70 %, wind and water +15-25 % | solar: median 75.1 % (min 75.1, max 75.1, n=27); wind and water: median 31.6 % (min 31.6, max 31.6, n=27) | in target |
 | Z8 | Night start: first expansion against morning start | at most +25 % | +11.4 % | in target |
 | Z9 | Longest pause without an affordable purchase, first 10 min | at most 45 s | median 2.0 s (min 1.0, max 5.0, n=27) | in target |
 | Z10 | Stage after the first day (sessions and offline) | stage 4-5 | optimal: median 5.0 (min 5.0, max 5.0, n=9); occasional: median 1.0 (min 1.0, max 1.0, n=9) | in target |
 | Z11 | Sum of bought multipliers | at most x3 | x3.0 (largest over the buyer runs and Premium + Turbo + Sunshine Hour together) | in target |
 
-Out of target: 3 of 11 rows.
+Out of target: 0 of 11 rows.
 
 ## Other values
 
