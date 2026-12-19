@@ -688,6 +688,15 @@ function Locale.resolve(localeId: string?): string
 	return Locale.DEFAULT
 end
 
+-- The language of a player: the saved choice when Locale knows it ("auto", nil or anything else is no choice), else the
+-- one of the account locale.
+function Locale.choose(saved: any, localeId: string?): string
+	if type(saved) == "string" and Locale.tables[saved] ~= nil then
+		return saved
+	end
+	return Locale.resolve(localeId)
+end
+
 -- The text for `key` in `lang`, with each {name} replaced by args.name. A key missing in that language falls back to
 -- English, and a key missing everywhere is returned as it is. A placeholder without an argument stays visible.
 function Locale.t(key: string, lang: string, args: { [string]: any }?): string
