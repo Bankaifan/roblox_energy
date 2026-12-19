@@ -80,14 +80,21 @@ function Style.build(net: Instance, language: () -> string)
 	end
 
 	notice.OnClientEvent:Connect(function(message: any)
-		if type(message) ~= "table" or type(message.text) ~= "string" then
+		if type(message) ~= "table" then
+			return
+		end
+		local text = message.text
+		if type(message.key) == "string" then
+			text = Locale.t(message.key, language(), if type(message.args) == "table" then message.args else nil)
+		end
+		if type(text) ~= "string" then
 			return
 		end
 		pcall(function()
 			local channel = TextChatService:FindFirstChild("TextChannels")
 			local general = if channel ~= nil then channel:FindFirstChild("RBXGeneral") else nil
 			if general ~= nil then
-				(general :: TextChannel):DisplaySystemMessage(message.text)
+				(general :: TextChannel):DisplaySystemMessage(text)
 			end
 		end)
 	end)
