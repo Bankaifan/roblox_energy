@@ -156,7 +156,8 @@ local function publishLanguage(player: Player)
 end
 
 -- The HUD language button: saved in the profile, then the texts the server wrote (tools, prompts) are worded again.
--- Ignored before the profile is loaded (the load publishes the saved choice) and for a language Locale does not know.
+-- Ignored before the profile is loaded (the HUD sends it again when the load publishes the attribute) and for a
+-- language Locale does not know.
 function Session.setLanguage(player: Player, lang: string)
 	if not DataService.setLanguage(player, lang) then
 		return
