@@ -147,6 +147,26 @@ PurchaseService.setPlants(function(player: Player, plant: number, count: number)
 	return true
 end)
 
+-- The player's language for the client: the HUD takes it as its start language and follows a change (plain-table test
+-- players have no attributes).
+local function publishLanguage(player: Player)
+	if typeof(player) == "Instance" then
+		player:SetAttribute("Language", DataService.language(player))
+	end
+end
+
+-- The HUD language button: saved in the profile, then the texts the server wrote (tools, prompts) are worded again.
+-- Ignored before the profile is loaded (the load publishes the saved choice) and for a language Locale does not know.
+function Session.setLanguage(player: Player, lang: string)
+	if not DataService.setLanguage(player, lang) then
+		return
+	end
+	publishLanguage(player)
+	ToolService.relang(player)
+	LandService.relang(player)
+	PlotService.relang(player)
+end
+
 -- Join: the profile loads first, so nobody plays without a saved profile. Then the offline income of the time away
 -- is credited, and the plot is given out.
 function Session.start(player: Player)
@@ -168,11 +188,12 @@ function Session.start(player: Player)
 		DataService.release(player)
 		return
 	end
+	publishLanguage(player)
 	-- No free plot means the server is full; the player is turned away before a run starts.
 	if not PlotService.create(player, config.plants) then
 		loading[player] = nil
 		DataService.release(player)
-		player:Kick(Locale.t("kick.serverFull", Locale.resolve(player.LocaleId)))
+		player:Kick(Locale.t("kick.serverFull", DataService.language(player)))
 		return
 	end
 	-- Owned passes and the paid-item policy come first: the offline credit needs the passes (Long Meter raises the cap).
@@ -320,7 +341,7 @@ end
 -- A notice to the player for each milestone a purchase just crossed (only purchases call this, never the start kit).
 function Session.milestones(remotes: { [string]: RemoteEvent }, player: Player, before: any, after: any)
 	local factor = if after.pnodes.P7 then config.effects.milestoneFactorP7 else config.effects.milestoneFactor
-	local lang = if string.sub(player.LocaleId, 1, 2) == "de" then "de" else "en"
+	local lang = DataService.language(player)
 	for _, hit in Formulas.reachedMilestones(before.plants, after.plants) do
 		local name = Locale.t(`plant.{config.plants[hit.plant].id}`, lang)
 		local text = Locale.t("milestone.reached", lang, { plant = name, units = hit.units, factor = factor })
