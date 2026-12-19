@@ -159,7 +159,7 @@ function Session.start(player: Player)
 	if state == nil then
 		loading[player] = nil
 		if player.Parent ~= nil then
-			player:Kick("Your save could not be loaded. Please rejoin.")
+			player:Kick(Locale.t("kick.loadFailed", Locale.resolve(player.LocaleId)))
 		end
 		return
 	end
@@ -172,7 +172,7 @@ function Session.start(player: Player)
 	if not PlotService.create(player, config.plants) then
 		loading[player] = nil
 		DataService.release(player)
-		player:Kick("The server is full. Try another server.")
+		player:Kick(Locale.t("kick.serverFull", Locale.resolve(player.LocaleId)))
 		return
 	end
 	-- Owned passes and the paid-item policy come first: the offline credit needs the passes (Long Meter raises the cap).
@@ -335,7 +335,7 @@ function Session.fireworks(remotes: { [string]: RemoteEvent }, player: Player, b
 		return
 	end
 	PlotService.fireworks(player)
-	remotes.Notice:FireAllClients({ text = Cosmetics.expansionNotice(player.Name, after) })
+	remotes.Notice:FireAllClients(Cosmetics.expansionNotice(player.Name, after))
 end
 
 -- SetCosmetic: the chosen glow colour or theme goes into the profile when Core/Cosmetics accepts it.
