@@ -3,6 +3,9 @@
 -- More than 30 messages in one second is logged; the third such second removes the player.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net") :: ModuleScript) :: any
+local Locale = require(
+	ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"):WaitForChild("Locale") :: ModuleScript
+) :: any
 local Session = require(script.Parent.Session)
 local PurchaseService = require(script.Parent.PurchaseService)
 local PlotService = require(script.Parent.PlotService)
@@ -38,7 +41,7 @@ local function receive(remotes: { [string]: RemoteEvent }, player: Player, name:
 		strikes[player] = (strikes[player] or 0) + 1
 		warn(`{player.Name} sent more than {FLOOD_LIMIT} messages in a second ({strikes[player]} of {FLOOD_STRIKES})`)
 		if strikes[player] >= FLOOD_STRIKES then
-			player:Kick("Too many messages.")
+			player:Kick(Locale.t("kick.flood", Locale.resolve(player.LocaleId)))
 		end
 	end
 	if count > FLOOD_LIMIT or tally(player, name, limit.per) > limit.max then
