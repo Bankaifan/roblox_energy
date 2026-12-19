@@ -108,7 +108,8 @@ end
 local short = ShopView.short
 
 -- Builds the HUD in the player's GUI. `net` is ReplicatedStorage.Net. Returns the handlers for the server messages,
--- and `language`, which gives the language in use (the welcome screen follows it).
+-- `language`, which gives the language in use (the welcome screen follows it), and `onLanguage` for screens that
+-- must repaint when it changes.
 function Hud.build(net: Instance)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Hud"
@@ -156,9 +157,13 @@ function Hud.build(net: Instance)
 
 	-- Changes the language and paints every label again. Declared here, written below once the labels exist.
 	local paint: () -> ()
+	local languageListeners: { () -> () } = {}
 	local language = button(frame, "", nextOrder(), function()
 		lang = if lang == "en" then "de" else "en"
 		paint()
+		for _, listener in languageListeners do
+			listener()
+		end
 	end)
 	local coins = label(frame, nextOrder())
 	local rate = Instance.new("TextLabel")
@@ -441,6 +446,10 @@ function Hud.build(net: Instance)
 	return {
 		language = function(): string
 			return lang
+		end,
+		-- Screens outside the HUD repaint through this after the Language button changed the language.
+		onLanguage = function(listener: () -> ())
+			table.insert(languageListeners, listener)
 		end,
 		snapshot = function(state: any)
 			lastSnapshot = state
