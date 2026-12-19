@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.25] - 2026-12-19
+- Booster wirken nicht mehr zusammen: Solange dein Turbo läuft, bringt die Sonnenstunde dir keine zusätzliche Erzeugung (nur ein Booster wirkt, wie im Bauplan).
+- Stamm-Anlagen gibt es nur noch einzeln und höchstens 3 pro Typ, die Zehnerpakete entfallen.
+- Spätere Netz-Ausbau-Stufen (2 bis 6) kommen jetzt schneller: Mit gemütlichem Spieltempo dauert jede Stufe rund 30 Minuten.
+
 ## [0.24] - 2026-12-19
 - HANDOVER.md mit dem Stand der offenen PRs, Issues und nächsten Schritte liegt auf main (#453).
 - Ein gekaufter Pass wird jetzt auch dann erkannt, wenn Roblox beim Beitritt zunächst nicht antwortet.
