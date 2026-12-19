@@ -205,6 +205,12 @@ return function(t, load)
 	t.equal(Locale.resolve("en-us"), "en", "English locale")
 	t.equal(Locale.resolve("fr-fr"), "en", "other locale falls back to English")
 	t.equal(Locale.resolve(nil), "en", "no locale falls back to English")
+	t.equal(Locale.choose("en", "de-de"), "en", "a saved choice beats the account language")
+	t.equal(Locale.choose("de", "en-us"), "de", "a saved German choice")
+	t.equal(Locale.choose("auto", "de-de"), "de", "auto follows the account language")
+	t.equal(Locale.choose(nil, "de-de"), "de", "no saved choice follows the account language")
+	t.equal(Locale.choose("xx", "en-us"), "en", "an unknown language is no choice")
+	t.equal(Locale.choose(7, "de-de"), "de", "a saved value of the wrong type is no choice")
 
 	-- Tutorial v2: every key the presentation can return, plus the closing and skip texts, in both languages.
 	local TutorialView = load("Core/TutorialView")
