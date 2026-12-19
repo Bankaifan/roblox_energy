@@ -169,20 +169,13 @@ for _, player in { PLAYERS[1], PLAYERS[3] } do
 	night.solar = nightSolar
 end
 
--- sim/Sim counts crankUntil from the start of play, so a bot that stops cranking never restarts after an expansion (0 coins,
--- no plants). Here the crank time starts again with every run, as a player would crank again.
 print("\n== 6. Stages 1 to 6: minutes of play when each stage is reached (seed 1, Morgen start, cap 6 h) ==")
 for _, player in { PLAYERS[1], PLAYERS[2], PLAYERS[3], PLAYERS[4] } do
-	local bot = table.clone(player.bot)
+	local bot = player.bot
 	local record = Sim.record()
 	local state, time = Sim.fresh(), 0
-	local level = 0
 	while record.clock < Sim.LIMIT and state.level < 6 do
 		state, time = Sim.play(bot, state, 1, time, 10, record)
-		if state.level > level then
-			level = state.level
-			bot.crankUntil = record.clock + player.bot.crankUntil
-		end
 	end
 	local line = string.format("%-56s", player.name)
 	for stage = 1, 6 do
