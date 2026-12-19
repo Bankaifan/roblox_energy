@@ -61,8 +61,12 @@ return function(t, load)
 	near(Formulas.storageCapacity(2, 100, nil), 9000, 1e-9, "no factor: the plain capacity")
 	near(Formulas.storageCapacity(0, 100, 1.5), 0, 1e-9, "no storage stays no storage")
 
-	-- Prestige: each threshold is 10 Mio. × 6^(level − 1). Bauplan rounds the table, so allow 2 %.
+	-- Prestige: the threshold is 10 Mio. × 6^(level − 1). Bauplan rounds the table, so allow 2 %. Levels 2 to 6 were
+	-- lowered on purpose (#505) and no longer follow the formula.
 	for _, level in Prestige do
+		if level.level >= 2 and level.level <= 6 then
+			continue
+		end
 		near(Formulas.prestigeThreshold(level.level) / level.requiredRevenue, 1, 0.02, `threshold level {level.level}`)
 	end
 	t.equal(Formulas.prestigeSparks(0), 8, "first expansion gives 8 sparks")
