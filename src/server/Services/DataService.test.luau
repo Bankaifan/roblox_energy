@@ -108,6 +108,7 @@ return function(t)
 	local German = "Dein Spielstand ist auf einen anderen Server gewechselt. Bitte tritt erneut bei."
 	t.equal(kicked, German, "the player is kicked in German")
 	t.equal(DataService.profileOf(lostPlayer), nil, "the lost profile is dropped")
+	t.equal(DataService.setLanguage(lostPlayer, "en"), false, "a dropped profile saves no language")
 
 	-- A release by the game kicks nobody.
 	local leftPlayer = fakePlayer(9005)
