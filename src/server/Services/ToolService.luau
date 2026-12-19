@@ -10,6 +10,7 @@ local Land = require(Config:WaitForChild("Land") :: ModuleScript) :: any
 local Tools = require(Config:WaitForChild("Tools") :: ModuleScript) :: any
 local Locale = require(Config:WaitForChild("Locale") :: ModuleScript) :: any
 local Toolbelt = require(Shared:WaitForChild("Core"):WaitForChild("Toolbelt") :: ModuleScript) :: any
+local DataService = require(script.Parent.DataService)
 
 local ToolService = {}
 
@@ -93,7 +94,7 @@ function ToolService.refresh(player: Player, land: any)
 	if backpack == nil then
 		return
 	end
-	local lang = Locale.resolve(player.LocaleId)
+	local lang = DataService.language(player)
 	for _, id in Toolbelt.owned(land, Land) do
 		if Tools[id] ~= nil and find(player, backpack, id) == nil then
 			local item = build(byId[id], lang)
@@ -108,6 +109,25 @@ function ToolService.refresh(player: Player, land: any)
 			item.Equipped:Connect(changed)
 			item.Unequipped:Connect(changed)
 			item.Parent = backpack
+		end
+	end
+end
+
+-- Words every tool of the player again, after the language choice changed (backpack and hand).
+function ToolService.relang(player: Player)
+	if typeof(player) ~= "Instance" then
+		return
+	end
+	local lang = DataService.language(player)
+	for _, holder in { player:FindFirstChildOfClass("Backpack"), player.Character } :: { any } do
+		for _, child in (holder :: Instance):GetChildren() do
+			local id = child:GetAttribute(ID)
+			local tool = if child:IsA("Tool") and type(id) == "string" then byId[id] else nil
+			if tool ~= nil then
+				local item = child :: Tool
+				item.Name = Locale.t(tool.textKey, lang)
+				item.ToolTip = Locale.t(tool.textKey .. ".info", lang)
+			end
 		end
 	end
 end
