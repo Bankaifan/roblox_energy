@@ -1,5 +1,5 @@
 --!strict
--- The monetisation catalogue (Bauplan.md, section 4): the 14 offers with their Robux prices and English and German
+-- The monetisation catalogue (Bauplan.md, section 4): the 22 offers with their Robux prices and English and German
 -- names, and the product defaults of section 10 (open questions 1 and 2), which Daniel can flip here. Pass and product
 -- IDs are 0 until Daniel fills them in from the Creator Hub. Read by Core/Shop and Core/Hints.
 return {
