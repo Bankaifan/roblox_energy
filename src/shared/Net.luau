@@ -82,7 +82,8 @@ Net.messages = {
 		direction = "server",
 		fields = { owner = "string", level = "int", plants = "table", cosmetics = "table" },
 	},
-	Notice = { direction = "server", fields = { text = "string" } },
+	-- Notice: finished `text`, or a Locale `key` with its `args` (each client words it in its HUD language).
+	Notice = { direction = "server", fields = {}, optional = { text = "string", key = "string", args = "table" } },
 	-- The leaderboard screen asks for both lists while it is open (about every 5 seconds, see the limit).
 	RankRequest = { direction = "client", fields = {}, limit = { max = 1, per = 4 } },
 	-- RankList: `server` rows { name, level, earned } and `world` rows { name, score } (Core/Ranking).
