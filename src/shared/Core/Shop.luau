@@ -215,7 +215,8 @@ function Shop.incomeMultiplier(profile: any, shop: any): number
 end
 
 -- The values the server passes into GameCore.env: income (sale price, Premium and Turbo, at most multiplierCap),
--- boost (generation, Sunshine Hour; cut so that income x boost stays within multiplierCap), longMeter, ruleSlots
+-- boost (generation, Sunshine Hour; 1 while the Turbo runs, so only one booster acts; income x boost stays within
+-- multiplierCap), longMeter, ruleSlots
 -- (nil without the Smart Hub or the permanent node P8: the core keeps its base), autoBuild (the Smart Hub or the
 -- permanent node P3; a profile without `pnodes` has neither node), storageFactor (Mega Battery) and permanent
 -- (the permanent plants per plant id). `sunshine` and `turbo` say which boosters run.
@@ -226,7 +227,7 @@ function Shop.envValues(profile: any, shop: any, sunshine: boolean, turbo: boole
 	end
 	income = math.min(income, shop.multiplierCap)
 	local boost = 1
-	if sunshine then
+	if sunshine and not turbo then
 		boost = math.min(shop.booster, math.max(1, shop.multiplierCap / income))
 	end
 	local slots, auto = Shop.smartHub(profile, shop)
