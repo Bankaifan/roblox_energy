@@ -73,17 +73,11 @@ return function(t, load)
 		sparks15 = 3734138182,
 		sparks40 = 3734138203,
 		perm1 = 3734152391,
-		perm1x10 = 3734152514,
 		perm2 = 3734152579,
-		perm2x10 = 3734152954,
 		perm3 = 3734153153,
-		perm3x10 = 3734153895,
 		perm4 = 3734154151,
-		perm4x10 = 3734154228,
 		perm5 = 3734154380,
-		perm5x10 = 3734154462,
 		perm6 = 3734154528,
-		perm6x10 = 3734154630,
 	}
 	for _, offer in Catalogue.offers do
 		t.equal(offer.robloxId, creatorHubIds[offer.id], `{offer.id}: its Creator Hub ID`)
@@ -380,37 +374,29 @@ return function(t, load)
 	t.equal(facts.sparksMissing, 15, "the Extras facts hold the missing sparks")
 	t.equal(facts.level, 0, "and the grid level")
 
-	-- Permanent plants (issue 252): 2, 5, 12, 29, 69 and 159 Robux each, ten for 19, 45, 109, 259, 619 and 1429.
+	-- Permanent plants (issue 252): 2, 5, 12, 29, 69 and 159 Robux each, single units only.
 	local single = { 2, 5, 12, 29, 69, 159 }
-	local tens = { 19, 45, 109, 259, 619, 1429 }
 	-- Product IDs read from the Creator Hub (permanent plant products), keyed by offer id.
 	local productIds = {
 		perm1 = 3734152391,
-		perm1x10 = 3734152514,
 		perm2 = 3734152579,
-		perm2x10 = 3734152954,
 		perm3 = 3734153153,
-		perm3x10 = 3734153895,
 		perm4 = 3734154151,
-		perm4x10 = 3734154228,
 		perm5 = 3734154380,
-		perm5x10 = 3734154462,
 		perm6 = 3734154528,
-		perm6x10 = 3734154630,
 	}
 	local seenPlants = 0
 	for _, offer in Catalogue.offers do
 		if offer.plant ~= nil then
 			seenPlants += 1
-			local price = if offer.count == 1 then single[offer.plant] else tens[offer.plant]
-			t.truthy(offer.count == 1 or offer.count == 10, `{offer.id}: one plant or ten`)
-			t.equal(offer.robux, price, `{offer.id}: its Robux price`)
+			t.equal(offer.count, 1, `{offer.id}: one plant`)
+			t.equal(offer.robux, single[offer.plant], `{offer.id}: its Robux price`)
 			t.equal(offer.robloxId, productIds[offer.id], `{offer.id}: its Creator Hub product ID`)
 			t.equal(offer.type, "product", `{offer.id}: a product`)
 		end
 	end
-	t.equal(seenPlants, 12, "twelve permanent plant products")
-	t.equal(Catalogue.permanentLimit, 10, "at most ten permanent plants per type")
+	t.equal(seenPlants, 6, "six permanent plant products")
+	t.equal(Catalogue.permanentLimit, 3, "at most three permanent plants per type")
 
 	-- The unlock rule: a type can be bought only after it was built once.
 	local fresh = Data.template()
@@ -421,12 +407,12 @@ return function(t, load)
 	t.equal(next(Shop.permanentOffers(fresh, Catalogue)), nil, "no permanent plant offer before something was built")
 	local builder = Data.template()
 	builder.built[1], builder.built[3] = true, true
-	t.truthy(Shop.permanentOffers(builder, Catalogue).perm1x10 == true, "a built type offers its pack")
+	t.truthy(Shop.permanentOffers(builder, Catalogue).perm1 == true, "a built type offers its plant")
 	t.truthy(Shop.permanentOffers(builder, Catalogue).perm2 == nil, "a type not built offers nothing")
 	t.equal(Shop.purchase(builder, "perm2", DAY, Catalogue), builder, "a refused purchase returns the input")
 
 	-- The grant: the count of that type goes up by the units of the offer, only that type, the input stays.
-	local permIds = withIds({ perm1 = 7001, perm1x10 = 7002, perm3 = 7003 })
+	local permIds = withIds({ perm1 = 7001, perm3 = 7003 })
 	local one, oneStatus, oneYield = Shop.receipt(builder, "q-1", "perm1", DAY, permIds)
 	t.equal(oneStatus, "granted", "a permanent plant receipt is granted")
 	t.equal(oneYield, 0, "it pays no yield")
@@ -436,23 +422,20 @@ return function(t, load)
 	local repeated2, againPermStatus = Shop.receipt(one, "q-1", "perm1", DAY, permIds)
 	t.equal(againPermStatus, "duplicate", "the same receipt again is a duplicate")
 	t.equal(repeated2.permanent[1], 1, "and grants nothing more")
-	local pack = Shop.receipt(builder, "q-2", "perm1x10", DAY, permIds)
-	t.equal(pack.permanent[1], 10, "a pack grants ten")
 
-	-- The limit: never more than ten per type; the pack is offered only while ten still fit.
-	t.truthy(Shop.permanentOffers(one, Catalogue).perm1x10 == nil, "with one owned the pack of ten no longer fits")
-	t.truthy(Shop.permanentOffers(one, Catalogue).perm1 == true, "but a single unit does")
-	local nine = Data.template()
-	nine.built[3], nine.permanent[3] = true, 9
-	local ten, tenStatus = Shop.receipt(nine, "q-3", "perm3", DAY, permIds)
-	t.equal(tenStatus, "granted", "the tenth unit is granted")
-	t.equal(ten.permanent[3], 10, "ten permanent plants")
-	local overLimit, overPermStatus = Shop.receipt(ten, "q-4", "perm3", DAY, permIds)
-	t.equal(overPermStatus, "refused", "an eleventh unit is refused")
-	t.equal(overLimit, ten, "and nothing changes")
-	local _, _, limitReason = Shop.purchase(pack, "perm1", DAY, Catalogue)
+	-- The limit: never more than three per type, single units only.
+	t.truthy(Shop.permanentOffers(one, Catalogue).perm1 == true, "with one owned a single unit still fits")
+	local two = Data.template()
+	two.built[3], two.permanent[3] = true, 2
+	local three, threeStatus = Shop.receipt(two, "q-3", "perm3", DAY, permIds)
+	t.equal(threeStatus, "granted", "the third unit is granted")
+	t.equal(three.permanent[3], 3, "three permanent plants")
+	local overLimit, overPermStatus = Shop.receipt(three, "q-4", "perm3", DAY, permIds)
+	t.equal(overPermStatus, "refused", "a fourth unit is refused")
+	t.equal(overLimit, three, "and nothing changes")
+	local _, _, limitReason = Shop.purchase(three, "perm3", DAY, Catalogue)
 	t.equal(limitReason, "permanent limit", "the reason names the limit")
-	t.equal(next(Shop.permanentOffers(ten, Catalogue)), nil, "a full type has no offer")
+	t.equal(next(Shop.permanentOffers(three, Catalogue)), nil, "a full type has no offer")
 
 	-- Covered nodes: the Smart Hub gives P3 and P8, so they are not offered with the pass; nothing else is covered.
 	local owned = { smart_hub = true }
@@ -470,7 +453,13 @@ return function(t, load)
 		Shop.extrasView(builder, DAY, Catalogue, true, 0).permanent.perm1 == true,
 		"the Extras facts hold the offers"
 	)
-	local planted = Shop.permanentPlant(Catalogue, "perm3x10")
-	t.truthy(planted ~= nil and planted.id == 3 and planted.count == 10, "permanentPlant names plant and units")
+	local over = Data.template()
+	over.permanent[1], over.permanent[2] = 10, 2
+	local capped = Shop.envValues(over, Catalogue, false, false).permanent
+	t.equal(capped[1], 3, "a profile above the limit counts only the limit")
+	t.equal(capped[2], 2, "a type below the limit keeps its units")
+	t.equal(over.permanent[1], 10, "and the profile is not changed")
+	local planted = Shop.permanentPlant(Catalogue, "perm3")
+	t.truthy(planted ~= nil and planted.id == 3 and planted.count == 1, "permanentPlant names plant and units")
 	t.equal(Shop.permanentPlant(Catalogue, "timeskip"), nil, "another offer is no permanent plant")
 end
