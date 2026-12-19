@@ -229,13 +229,8 @@ function PlantModels.battery(origin: Vector3, groundY: number, level: number, fa
 	return copy
 end
 
--- Market clean-up: removes the meme cube, the "Shop Now!" labels and the poster decals (no other brands on a plot).
+-- Market clean-up: removes the "Shop Now!" labels and the poster decals (no other brands on a plot).
 function PlantModels.cleanMarket(market: Model)
-	for _, item in market:GetDescendants() do
-		if Assets.marketRemovedParts[item.Name] and item:IsA("BasePart") then
-			item:Destroy()
-		end
-	end
 	for _, item in market:GetDescendants() do
 		if item:IsA("SurfaceGui") or (item:IsA("Decal") and Assets.marketPosterTextures[item.Texture]) then
 			item:Destroy()
