@@ -42,6 +42,29 @@ local function text(values: { number }, unit: string, digits: number?): string
 	return string.format(shape, median, unit, low, high, #values)
 end
 
+-- Ranges of docs/balance/tolerances.md, keyed like tests/test_balance_report.py: Z id -> (low, high) per row, in table order.
+local RANGES: { [string]: { { number } } } = {}
+local okRead, tolerances = pcall(fs.readFile, "docs/balance/tolerances.md")
+if not okRead then
+	error("balance: cannot read docs/balance/tolerances.md: " .. tostring(tolerances))
+end
+for line in string.gmatch(tolerances :: string, "[^\r\n]+") do
+	local id, low, high = string.match(line, "^| (Z%d+) | [^|]* | [^|]* | (%-?%d+%.?%d*) to (%-?%d+%.?%d*) | [^|]* |$")
+	if id ~= nil then
+		RANGES[id] = RANGES[id] or {}
+		table.insert(RANGES[id], { tonumber(low) :: number, tonumber(high) :: number })
+	end
+end
+
+-- The n-th range of a Z row; stops the script when tolerances.md has no such row.
+local function range(id: string, n: number?): (number, number)
+	local found = RANGES[id] and RANGES[id][n or 1]
+	if found == nil then
+		error(string.format("balance: docs/balance/tolerances.md has no range %d for %s", n or 1, id))
+	end
+	return found[1], found[2]
+end
+
 local function inside(value: number?, low: number, high: number): boolean
 	return value ~= nil and value >= low and value <= high
 end
@@ -237,7 +260,7 @@ rows[#rows + 1] = {
 	measure = "First expansion, optimal bot",
 	target = "median 22-27 min, all runs 18-34 min",
 	value = text(first, " min"),
-	ok = inside(firstMedian, 15, 22),
+	ok = inside(firstMedian, range("Z1")),
 }
 
 local second = collect(occasional, function(run)
@@ -249,11 +272,10 @@ rows[#rows + 1] = {
 	measure = "First expansion, occasional bot",
 	target = "median 26-32 min",
 	value = text(second, " min"),
-	ok = inside(secondMedian, 39, 50),
+	ok = inside(secondMedian, range("Z2")),
 }
 
--- Z3 ranges per stage (tolerances.md): stage -> low, high.
-local STAGE_RANGE = { [2] = { 12, 19 }, [3] = { 9, 16 }, [4] = { 9, 17 }, [5] = { 10, 18 }, [6] = { 15, 23 } }
+-- Z3 has one range per stage, stage 2 to 6, in table order.
 local stageGaps = {}
 local z3Ok = true
 for level = 2, 6 do
@@ -262,7 +284,7 @@ for level = 2, 6 do
 	end)
 	local median = stats(values)
 	stageGaps[#stageGaps + 1] = string.format("stage %d: %s", level, text(values, " min"))
-	z3Ok = z3Ok and inside(median, STAGE_RANGE[level][1], STAGE_RANGE[level][2])
+	z3Ok = z3Ok and inside(median, range("Z3", level - 1))
 end
 rows[#rows + 1] = {
 	id = "Z3",
@@ -285,7 +307,7 @@ rows[#rows + 1] = {
 	measure = "Run time of stages 7 and 8, optimal bot",
 	target = "median at most 60 and 150 min",
 	value = "stage 7: " .. text(seven, " min") .. "; stage 8: " .. text(eight, " min"),
-	ok = inside(sevenMedian, 0, 60) and inside(eightMedian, 0, 150),
+	ok = inside(sevenMedian, range("Z4", 1)) and inside(eightMedian, range("Z4", 2)),
 }
 
 local six = collect(optimal, function(run)
@@ -299,7 +321,7 @@ rows[#rows + 1] = {
 	measure = "Play time until stage 6",
 	target = "100-130 min",
 	value = "optimal: " .. text(six, " min") .. "; occasional: " .. text(sixOccasional, " min"),
-	ok = inside(stats(six), 82, 98),
+	ok = inside(stats(six), range("Z5")),
 }
 
 local storage1 = collect(optimal, function(run)
@@ -319,7 +341,7 @@ rows[#rows + 1] = {
 	measure = "Extra revenue from storage with rules, mixed park",
 	target = "stage 1: +8-12 %, stage 4: +40-50 %",
 	value = "stage 1: " .. text(storage1, " %") .. "; stage 4: " .. text(storage4, " %"),
-	ok = inside(stats(storage1), 10, 20) and inside(stats(storage4), 34, 43),
+	ok = inside(stats(storage1), range("Z6", 1)) and inside(stats(storage4), range("Z6", 2)),
 }
 
 local solar = collect(optimal, function(run)
@@ -339,7 +361,7 @@ rows[#rows + 1] = {
 	measure = "Extra revenue from storage by park type, stage 4",
 	target = "solar only +60-70 %, wind and water +15-25 %",
 	value = "solar: " .. text(solar, " %") .. "; wind and water: " .. text(windWater, " %"),
-	ok = inside(stats(solar), 74, 77) and inside(stats(windWater), 30, 33),
+	ok = inside(stats(solar), range("Z7", 1)) and inside(stats(windWater), range("Z7", 2)),
 }
 
 -- Median first expansion of the optimal bot for one start time.
@@ -367,7 +389,7 @@ rows[#rows + 1] = {
 	measure = "Night start: first expansion against morning start",
 	target = "at most +25 %",
 	value = ratioText,
-	ok = ratio ~= nil and ratio <= 25,
+	ok = inside(ratio, range("Z8")),
 }
 
 local pauses = collect(optimal, function(run)
@@ -379,7 +401,7 @@ rows[#rows + 1] = {
 	measure = "Longest pause without an affordable purchase, first 10 min",
 	target = "at most 45 s",
 	value = text(pauses, " s"),
-	ok = longestPause ~= nil and longestPause <= 45,
+	ok = inside(longestPause, range("Z9")),
 }
 
 local days: { [string]: { number } } = {}
@@ -394,7 +416,7 @@ rows[#rows + 1] = {
 	measure = "Stage after the first day (sessions and offline)",
 	target = "stage 4-5",
 	value = "optimal: " .. text(days.optimal, "") .. "; occasional: " .. text(days.occasional, ""),
-	ok = inside(stats(days.optimal), 4, 7) and inside(stats(days.occasional), 1, 2),
+	ok = inside(stats(days.optimal), range("Z10", 1)) and inside(stats(days.occasional), range("Z10", 2)),
 }
 
 -- The largest product of income and generation factor in any buyer run, and with every booster at once.
