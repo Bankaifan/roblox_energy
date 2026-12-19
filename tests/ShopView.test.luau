@@ -455,10 +455,9 @@ return function(t, load)
 	builtProfile.built[1] = true
 	local permFacts = { shown = true, owned = {}, stock = 0, permanent = Shop.permanentOffers(builtProfile, permShop) }
 	local permCards = plantTab(permFacts)
-	t.equal(#permCards[1].permanent, 2, "a built plant has a single and a pack line")
+	t.equal(#permCards[1].permanent, 1, "a built plant has a single line")
 	t.equal(permCards[1].permanent[1].text, "Permanent plant, 2 Robux", "the single line says what it is and costs")
 	t.equal(permCards[1].permanent[1].offer, "perm1", "a tap opens the prompt of the single")
-	t.equal(permCards[1].permanent[2].offer, "perm1x10", "and of the pack")
 	t.equal(permCards[3].permanent, nil, "a type never built has no line")
 	t.equal(#permCards, 6, "the plant list is the same size")
 	t.equal(
@@ -469,10 +468,10 @@ return function(t, load)
 	t.equal(plantTab(permFacts, "en", {})[1].permanent, nil, "no line without a fetched price")
 	t.equal(plantTab({ shown = true, owned = {}, stock = 0 })[1].permanent, nil, "no line without the facts")
 	local fullProfile = Data.template()
-	fullProfile.built[1], fullProfile.permanent[1] = true, 9
-	local lastOne =
+	fullProfile.built[1], fullProfile.permanent[1] = true, 3
+	local full =
 		plantTab({ shown = true, owned = {}, stock = 0, permanent = Shop.permanentOffers(fullProfile, permShop) })
-	t.equal(#lastOne[1].permanent, 1, "with nine owned only the single line is left")
+	t.equal(full[1].permanent, nil, "with three owned no line is left")
 	-- Both languages: every line stays short enough for the card width (at most 34 characters at the biggest price), and
 	-- the tab has no Extras card for a permanent plant.
 	for _, lang in { "en", "de" } do
@@ -491,5 +490,4 @@ return function(t, load)
 		end
 	end
 	t.equal(plantTab(permFacts, "de")[1].permanent[1].text, "Stamm-Anlage, 2 Robux", "German single line")
-	t.equal(plantTab(permFacts, "de")[1].permanent[2].text, "10 Stamm-Anlagen, 19 Robux", "German pack line")
 end
