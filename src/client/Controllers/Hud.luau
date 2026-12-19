@@ -161,12 +161,15 @@ function Hud.build(net: Instance)
 	-- Changes the language and paints every label again. Declared here, written below once the labels exist.
 	local paint: () -> ()
 	local languageListeners: { () -> () } = {}
+	-- A press before the profile has loaded (no attribute yet): the server ignores it, so it is sent again then.
+	local unsent = false
 	local language = button(frame, "", nextOrder(), function()
 		lang = if lang == "en" then "de" else "en"
 		paint()
 		for _, listener in languageListeners do
 			listener()
 		end
+		unsent = me:GetAttribute("Language") == nil
 		(net:WaitForChild("SetLanguage") :: RemoteEvent):FireServer({ lang = lang })
 	end)
 	local coins = label(frame, nextOrder())
@@ -449,7 +452,12 @@ function Hud.build(net: Instance)
 	-- The saved choice arrives when the profile has loaded, and again after each accepted change: same path as the button.
 	me:GetAttributeChangedSignal("Language"):Connect(function()
 		local saved = me:GetAttribute("Language")
-		if type(saved) == "string" and Locale.tables[saved] ~= nil and saved ~= lang then
+		if unsent then
+			unsent = false
+			if saved ~= lang then
+				(net:WaitForChild("SetLanguage") :: RemoteEvent):FireServer({ lang = lang })
+			end
+		elseif type(saved) == "string" and Locale.tables[saved] ~= nil and saved ~= lang then
 			lang = saved
 			paint()
 			for _, listener in languageListeners do
