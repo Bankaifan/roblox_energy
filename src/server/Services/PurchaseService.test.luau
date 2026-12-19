@@ -135,6 +135,20 @@ return function(t)
 	PurchaseService.passFinished(player, 880002, true)
 	PurchaseService.passFinished(player, 880002, false)
 	t.equal(DataService.profileOf(player).Data.passes.long_meter, nil, "an unconfirmed purchase event grants nothing")
+	-- A failed ownership call is no answer (issue #484): it is asked again, and a late true grants the pass.
+	local asked, realPause = 0, PurchaseService.pause
+	PurchaseService.pause = function() end
+	PurchaseService.confirmPass = function(): boolean?
+		asked += 1
+		if asked == 1 then
+			return nil
+		end
+		return true
+	end
+	PurchaseService.checkPasses(player)
+	t.equal(asked, 2, "a failed ownership call is asked again")
+	t.equal(DataService.profileOf(player).Data.passes.long_meter, true, "a late true grants the pass")
+	PurchaseService.pause = realPause
 	PurchaseService.confirmPass = realConfirm
 	meter.robloxId = meterPlaceholder
 	DataService.release(player, nil)
