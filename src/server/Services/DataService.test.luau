@@ -2,7 +2,7 @@
 -- DataService on ProfileStore.Mock (Bauplan, "Speichern"). Studio only: TestRunner runs it, Lune does not (it needs server
 -- services). Players are plain tables: DataService reads only UserId, Name, LocaleId and Parent, and calls Kick. Covers load, sync, release, a second
 -- load with the same run, a profile of a newer version (nil), a run with only the sell rule set, the user ID of the
--- profile, and the kick of a session that ends from outside (not on a release by the game).
+-- profile, the kick of a session that ends from outside (not on a release by the game), and the saved language.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Data = require(Shared:WaitForChild("Core"):WaitForChild("Data") :: ModuleScript) :: any
@@ -119,4 +119,22 @@ return function(t)
 	DataService.release(leftPlayer, nil)
 	DataService.flush(10)
 	t.equal(leftKicked, false, "a release by the game kicks nobody")
+
+	-- The language: the account language until a known one is saved, and the saved choice after the next load.
+	local reader = fakePlayer(9006)
+	reader.LocaleId = "de-de"
+	t.equal(DataService.language(reader), "de", "without a profile the account language counts")
+	t.equal(DataService.setLanguage(reader, "en"), false, "without a profile no language is saved")
+	t.truthy(DataService.load(reader) ~= nil, "a profile loads for the language test")
+	t.equal(DataService.setLanguage(reader, "xx"), false, "an unknown language is not saved")
+	t.equal(DataService.language(reader), "de", "a new profile keeps the account language")
+	t.equal(DataService.setLanguage(reader, "en"), true, "a known language is saved")
+	DataService.release(reader, nil)
+	DataService.flush(10)
+	t.truthy(DataService.load(reader) ~= nil, "the language profile loads again")
+	t.equal(DataService.language(reader), "en", "the saved choice beats the account language")
+	DataService.profileOf(reader).Data.settings.lang = nil -- settings written by an older version
+	t.equal(DataService.language(reader), "de", "settings without the field are no choice")
+	DataService.release(reader, nil)
+	DataService.flush(10)
 end
