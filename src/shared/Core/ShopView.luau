@@ -103,7 +103,7 @@ local function buy(input: Input, enabled: boolean, remote: string, payload: any)
 	return { text = input.t("action.buy"), enabled = enabled, remote = remote, payload = payload }
 end
 
--- The permanent plant lines of one plant card: the single unit and the pack of 10, each only while the offer is for sale
+-- The permanent plant lines of one plant card: the single unit, only while the offer is for sale
 -- (a fetched price, Shop.permanentOffers) and the shop tab is allowed (minute 12, policy). Nil when there is none.
 local function permanentLines(input: Input, index: number): { Button }?
 	local facts = input.extras
@@ -114,8 +114,7 @@ local function permanentLines(input: Input, index: number): { Button }?
 	for _, entry in input.offers or {} do
 		local offer = findOffer(input.shop, entry.id)
 		if offer ~= nil and offer.plant == index and facts.permanent[entry.id] == true then
-			local key = if offer.count > 1 then "market.permanentPack" else "market.permanent"
-			local text = input.t(key, { count = offer.count, price = math.floor(entry.price + 0.5) })
+			local text = input.t("market.permanent",{ count = offer.count, price = math.floor(entry.price + 0.5) })
 			table.insert(lines, { text = text, enabled = true, offer = entry.id })
 		end
 	end
