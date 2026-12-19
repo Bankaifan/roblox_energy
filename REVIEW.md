@@ -86,6 +86,7 @@ Nicht prüfbar ohne Studio: alles, was Roblox-Dienste braucht (DataStore, Market
 - Wo: `sim/Sim.luau:52-60` und die Stelle in `decide`, die `record.clock < bot.crankUntil` prüft.
 - Was passiert: `crankUntil` zählt ab Spielbeginn. Nach einem Ausbau kurbelt der Bot nie wieder und hat kein Startgeld. Die Werte für Z5 und Z10 im Bericht und die dafür geweitete Toleranz messen diesen Bot-Fehler, nicht das Spiel.
 - Behebung: Die Kurbelzeit nach jedem Ausbau neu zählen (so macht es `scripts/economy.luau`), dann den Bericht neu erzeugen und die Toleranzen prüfen.
+- Nachtrag 19.12.2026 (Issue #487): Der Fehler ist behoben, aber meine Folgerung war zu weit gegriffen. Der neu erzeugte Balance-Bericht ist Zeichen für Zeichen gleich. Z2 misst den ersten Ausbau, also vor jedem Neustart. Bei Z10 reicht die Spielzeit des ersten Tages (85 Minuten) auch mit Kurbeln nicht für den zweiten Ausbau (rund 103 Minuten). Bei Z5 erreicht der Bot Stufe 6 auch repariert nicht. Die Zahlen und die geweitete Toleranz messen also das Spiel, nicht den Bot-Fehler.
 
 **W7 – Der Balance-Bericht meldet „OUT“, die Prüfung ist trotzdem grün** (Vorschlag)
 - Wo: `scripts/balance.luau:255` und die Bereiche um Zeile 303 und 323, gegen `docs/balance/tolerances.md`.
@@ -197,6 +198,10 @@ Der Optimal-Bot braucht 13 bis 24 Minuten pro Stufe, das passt zum Bauplan (12 b
 | W1 Funken-Knoten P3/P8 | #472 | #475 |
 | W2 Schutz der Server-Schleife | #473 | #476 |
 | W3 Sitzungsende beim Speichern | #474 | #482 (gemergt; ersetzt #477) |
+| W4 Pass-Abfrage wiederholen | #484 | #496 |
+| W6 Kurbelzeit des Mess-Bots | #487 | mit diesem Nachtrag |
+| W7 Balance-Grenzen aus einer Quelle | #485 | #498 |
+| W9 Server-Texte auf Deutsch und Englisch | #486 | #497 |
 
 Stand beim Schreiben: Die CI war bei allen vier PRs grün, einschließlich der Luau-Prüfungen und der Balance-Kampagne. Der Review-Bot des Repos hat #475 und #476 freigegeben. Bei #479 verlangt er weitere Studio-Tests (Turbo-Kauf, Abgleich, Verlassen). Bei #477 verlangte er einen Studio-Test für den neuen Kick-Pfad; die Repo-Automatik hat #477 daraufhin geschlossen, die Aufgabe #474 neu gestartet und die gleiche Korrektur mit Test als #482 gemergt.
 
@@ -244,7 +249,7 @@ Kein Fehler, aber aufgefallen: Die HUD-Zeile „Preis x…“ zeigt nur den Mark
 1. **Dürfen sich zwei Booster verstärken?** Wer Turbo und Sonnenstunde gleichzeitig hat, verdient ohne Premium dreimal so viel. Der Bauplan sagt: Es wirkt immer nur einer, also doppelt; mehrere Booster verlängern nur die Zeit. Empfehlung: dem Bauplan folgen. Sonst ist die Kombination aus zwei Boostern stärker als Premium und macht Premium unattraktiv.
 2. **Funken-Pakete und Dauer-Kraftwerke gegen Robux:** Der Bauplan sagt, Pässe verkaufen Bequemlichkeit, keinen Fortschritt. Die Planungsnotiz zum Land sagt sogar, Funken würden nie verkauft. Im Shop gibt es beides, und zehn Dauer-Kraftwerke bringen in der ersten Stunde das 37-Fache. Empfehlung: bewusst entscheiden. Wenn es bleiben soll, den Bauplan anpassen und die Dauer-Kraftwerke schwächer oder teurer machen; so wie jetzt entwertet ein Kauf die erste Spielstunde.
 3. **Tempo nach dem ersten Ausbau:** Der erste Ausbau passt für normale Spieler (34 Minuten). Danach braucht ein gemächlicher Spieler 36 bis 72 Minuten pro Stufe, geplant waren 12 bis 25. Empfehlung: zuerst den Mess-Bot reparieren (Punkt 4), dann die Kosten der Stufen 2 bis 6 senken, bis ein gemächlicher Spieler bei etwa 30 Minuten pro Stufe liegt. Die Zielwerte im Bauplan sollten für einen normalen Spieler gelten, nicht für den perfekten.
-4. **Mess-Bot reparieren:** Der „Gelegenheitsspieler“ in der Simulation hört nach dem ersten Ausbau auf zu kurbeln und kommt kaum noch voran. Die Zahlen, an denen die Balance geprüft wird, sind dadurch zu pessimistisch, und eine Toleranz wurde deshalb geweitet. Empfehlung: reparieren und die Toleranzen danach neu festlegen. Die Berichtszahlen ändern sich dadurch, das Spiel selbst nicht.
+4. **Mess-Bot reparieren:** Der „Gelegenheitsspieler“ in der Simulation hört nach dem ersten Ausbau auf zu kurbeln und kommt kaum noch voran. Die Zahlen, an denen die Balance geprüft wird, sind dadurch zu pessimistisch, und eine Toleranz wurde deshalb geweitet. Empfehlung: reparieren und die Toleranzen danach neu festlegen. Die Berichtszahlen ändern sich dadurch, das Spiel selbst nicht. Nachtrag 19.12.2026: Repariert (Issue #487). Die Berichtszahlen haben sich dadurch nicht geändert, die Toleranzen bleiben also, wie sie sind; der langsame Fortschritt des Gelegenheitsspielers ist echt (siehe W6 und Punkt 3).
 5. **Sprache merken:** Der Sprachumschalter gilt nur bis zum Verlassen, und ein Teil der Texte folgt ihm nicht. Empfehlung: die Wahl speichern und für alle Texte verwenden. Kleiner Umbau.
 6. **Zeitsprung 20 Minuten oder 1 Stunde?** Der Bauplan nennt eine Stunde, eingebaut sind 20 Minuten. Empfehlung: 20 Minuten behalten (weniger Sprung im Fortschritt) und den Bauplan anpassen.
 7. **Wem gehört die Sonnenstunde, wenn der Käufer geht?** Jetzt bleibt sie beim Server, damit die anderen nicht plötzlich im Dunkeln stehen; nur der letzte Spieler nimmt den Rest mit. Empfehlung: so lassen. Die Alternative (sie geht immer mit dem Käufer) ist für den Käufer besser, für die Mitspieler überraschend.
