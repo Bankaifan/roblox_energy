@@ -47,7 +47,7 @@ local function tabLook(control: TextButton, active: boolean)
 end
 
 -- Builds the screen, closed, with its opener button at the bottom left. `net` is the folder of RemoteEvents from the
--- server; `language` gives the language the HUD uses.
+-- server; `language` gives the language the HUD uses. Returns the repaint for a language change.
 function LeaderboardScreen.build(net: Instance, language: () -> string)
 	local rankRequest = net:WaitForChild("RankRequest") :: RemoteEvent
 	local rankList = net:WaitForChild("RankList") :: RemoteEvent
@@ -265,6 +265,7 @@ function LeaderboardScreen.build(net: Instance, language: () -> string)
 		paint()
 	end)
 	paint()
+	return paint
 end
 
 return LeaderboardScreen
