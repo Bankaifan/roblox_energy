@@ -61,7 +61,7 @@ function DataService.load(player: Player): (any?, number)
 		end
 		profiles[player] = nil
 		if player.Parent ~= nil then
-			player:Kick(Locale.t("kick.sessionLost", Locale.resolve(player.LocaleId)))
+			player:Kick(Locale.t("kick.sessionLost", Locale.choose(profile.Data.settings.lang, player.LocaleId)))
 		end
 	end)
 	return Data.toState(migrated), Data.awaySeconds(migrated.lastSeen, os.time())
@@ -82,6 +82,24 @@ function DataService.profileOf(player: Player): any?
 		return profile
 	end
 	return nil
+end
+
+-- The language of the player's texts: the choice saved in the profile, else the account language (also before the
+-- profile is loaded). Settings written by an older version may lack the field; that is no choice.
+function DataService.language(player: Player): string
+	local profile = profiles[player]
+	local settings = if profile ~= nil then profile.Data.settings else nil
+	return Locale.choose(if type(settings) == "table" then settings.lang else nil, player.LocaleId)
+end
+
+-- Saves the language chosen in the HUD in the profile. False when no profile is loaded or the language is unknown.
+function DataService.setLanguage(player: Player, lang: string): boolean
+	local profile = profiles[player]
+	if profile == nil or not profile:IsActive() or Locale.tables[lang] == nil then
+		return false
+	end
+	profile.Data.settings.lang = lang
+	return true
 end
 
 -- Copies the run into the profile now, so the next autosave writes it.
