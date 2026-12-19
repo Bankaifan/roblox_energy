@@ -138,12 +138,12 @@ return function(t)
 	-- A failed ownership call is no answer (issue #484): it is asked again, and a late true grants the pass.
 	local asked, realPause = 0, PurchaseService.pause
 	PurchaseService.pause = function() end
-	PurchaseService.confirmPass = function(): boolean?
-		asked += 1
-		if asked == 1 then
-			return nil
+	PurchaseService.confirmPass = function(_player: any, offer: any): boolean?
+		if offer ~= meter then
+			return false
 		end
-		return true
+		asked += 1
+		return if asked == 1 then nil else true
 	end
 	PurchaseService.checkPasses(player)
 	t.equal(asked, 2, "a failed ownership call is asked again")
