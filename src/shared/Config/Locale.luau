@@ -338,6 +338,10 @@ Locale.tables = {
 		["plantKind.Wind"] = "Wind power: follows the weather",
 		["plantKind.Grundlast"] = "Base load: steady day and night",
 		["kick.sessionLost"] = "Your save moved to another server. Please rejoin.",
+		["kick.loadFailed"] = "Your save could not be loaded. Please rejoin.",
+		["kick.serverFull"] = "The server is full. Try another server.",
+		["kick.flood"] = "Too many messages.",
+		["notice.expansion"] = "{owner} expanded the grid to level {level}!",
 	},
 	de = {
 		["language.en"] = "English",
@@ -669,6 +673,10 @@ Locale.tables = {
 		["plantKind.Wind"] = "Windstrom: folgt dem Wetter",
 		["plantKind.Grundlast"] = "Grundlast: gleichmäßig bei Tag und Nacht",
 		["kick.sessionLost"] = "Dein Spielstand ist auf einen anderen Server gewechselt. Bitte tritt erneut bei.",
+		["kick.loadFailed"] = "Dein Spielstand konnte nicht geladen werden. Bitte tritt erneut bei.",
+		["kick.serverFull"] = "Der Server ist voll. Probier einen anderen Server.",
+		["kick.flood"] = "Zu viele Nachrichten.",
+		["notice.expansion"] = "{owner} hat das Netz auf Stufe {level} erweitert!",
 	},
 }
 
