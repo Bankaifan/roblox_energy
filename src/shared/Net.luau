@@ -84,6 +84,8 @@ Net.messages = {
 	},
 	-- Notice: finished `text`, or a Locale `key` with its `args` (each client words it in its HUD language).
 	Notice = { direction = "server", fields = {}, optional = { text = "string", key = "string", args = "table" } },
+	-- The HUD language button: the server keeps the choice in the profile (it accepts only languages Locale knows).
+	SetLanguage = { direction = "client", fields = { lang = "string" }, limit = { max = 2, per = 1 } },
 	-- The leaderboard screen asks for both lists while it is open (about every 5 seconds, see the limit).
 	RankRequest = { direction = "client", fields = {}, limit = { max = 1, per = 4 } },
 	-- RankList: `server` rows { name, level, earned } and `world` rows { name, score } (Core/Ranking).
