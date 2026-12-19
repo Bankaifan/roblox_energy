@@ -28,7 +28,7 @@ Out of target: 0 of 11 rows.
 - Premium Tariff (no target): first expansion median 15.6 min (min 12.5, max 21.2, n=27); stage 6 median 84.1 min (min 77.4, max 87.5, n=27); income factor median 6.05x (min 1.17, max 14.33, n=27).
 - Premium plus permanent Turbo (no target): first expansion median 10.8 min (min 6.8, max 12.5, n=27); stage 6 median 66.9 min (min 55.2, max 78.4, n=27); income factor median 50.02x (min 8.44, max 215.93, n=27).
 - three Time Skips (no target): first expansion median 13.9 min (min 11.7, max 20.0, n=27); stage 6 median 93.8 min (min 84.4, max 105.5, n=27); income factor median 5.52x (min 1.15, max 9.60, n=27).
-- 3 permanent plants of every type (no target): first expansion median 21.4 min (min 16.1, max 24.1, n=27); stage 6 median 72.2 min (min 66.5, max 80.7, n=27); income factor median 37.46x (min 7.16, max 109.19, n=27).
+- 3 permanent plants of every type (no target): first expansion median 21.4 min (min 16.1, max 24.1, n=27); stage 6 median 86.2 min (min 78.8, max 95.5, n=27); income factor median 6.62x (min 1.18, max 14.45, n=27).
 - Mega Battery (limit +15 %, counts toward x3): capacity x1.50, extra revenue at storage stage 4 median 2.8 % (min 2.6, max 3.7, n=27); within the limit.
 
 ## Assumptions of the bots
