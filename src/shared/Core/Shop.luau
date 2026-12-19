@@ -214,6 +214,17 @@ function Shop.incomeMultiplier(profile: any, shop: any): number
 	return math.min(factor, shop.multiplierCap)
 end
 
+local function capPermanent(owned: any, limit: number): { [any]: number }?
+	if owned == nil then
+		return nil
+	end
+	local result = {}
+	for plant, units in owned do
+		result[plant] = math.min(units, limit)
+	end
+	return result
+end
+
 -- The values the server passes into GameCore.env: income (sale price, Premium and Turbo, at most multiplierCap),
 -- boost (generation, Sunshine Hour; cut so that income x boost stays within multiplierCap), longMeter, ruleSlots
 -- (nil without the Smart Hub or the permanent node P8: the core keeps its base), autoBuild (the Smart Hub or the
@@ -243,7 +254,7 @@ function Shop.envValues(profile: any, shop: any, sunshine: boolean, turbo: boole
 		autoBuild = auto,
 		covered = Shop.coveredNodes(profile.passes, shop),
 		storageFactor = Shop.storageFactor(profile, shop),
-		permanent = if profile.permanent ~= nil then table.clone(profile.permanent) else nil,
+		permanent = capPermanent(profile.permanent, shop.permanentLimit),
 	}
 end
 
