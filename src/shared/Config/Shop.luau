@@ -9,7 +9,7 @@ return {
 	boosterStockSeconds = 3600, -- the booster queue holds at most 60 minutes
 	smartHubImmediate = true, -- off: the Smart Hub gives no extras, they come from P3 and P8 only
 	firstHintSeconds = 720, -- no purchase hint before minute 12 of play
-	permanentLimit = 10, -- permanent plants per type, bought with Robux
+	permanentLimit = 3, -- permanent plants per type, bought with Robux
 
 	-- Permanent nodes a pass already gives (same effect): not offered for sparks while the pass is owned.
 	covers = { P3 = "smart_hub", P8 = "smart_hub" },
@@ -167,16 +167,6 @@ return {
 			count = 1,
 		},
 		{
-			id = "perm1x10",
-			type = "product",
-			robux = 19,
-			robloxId = 3734152514,
-			en = "10 Permanent Balcony Panels",
-			de = "10 Stamm-Balkonmodul",
-			plant = 1,
-			count = 10,
-		},
-		{
 			id = "perm2",
 			type = "product",
 			robux = 5,
@@ -185,16 +175,6 @@ return {
 			de = "Stamm-Wasserrad",
 			plant = 2,
 			count = 1,
-		},
-		{
-			id = "perm2x10",
-			type = "product",
-			robux = 45,
-			robloxId = 3734152954,
-			en = "10 Permanent Water Wheels",
-			de = "10 Stamm-Wasserrad",
-			plant = 2,
-			count = 10,
 		},
 		{
 			id = "perm3",
@@ -207,16 +187,6 @@ return {
 			count = 1,
 		},
 		{
-			id = "perm3x10",
-			type = "product",
-			robux = 109,
-			robloxId = 3734153895,
-			en = "10 Permanent Rooftop Solars",
-			de = "10 Stamm-Dach-PV",
-			plant = 3,
-			count = 10,
-		},
-		{
 			id = "perm4",
 			type = "product",
 			robux = 29,
@@ -225,16 +195,6 @@ return {
 			de = "Stamm-Kleinwindrad",
 			plant = 4,
 			count = 1,
-		},
-		{
-			id = "perm4x10",
-			type = "product",
-			robux = 259,
-			robloxId = 3734154228,
-			en = "10 Permanent Mini Turbines",
-			de = "10 Stamm-Kleinwindrad",
-			plant = 4,
-			count = 10,
 		},
 		{
 			id = "perm5",
@@ -247,16 +207,6 @@ return {
 			count = 1,
 		},
 		{
-			id = "perm5x10",
-			type = "product",
-			robux = 619,
-			robloxId = 3734154462,
-			en = "10 Permanent Solar Farms",
-			de = "10 Stamm-Solarpark",
-			plant = 5,
-			count = 10,
-		},
-		{
 			id = "perm6",
 			type = "product",
 			robux = 159,
@@ -265,16 +215,6 @@ return {
 			de = "Stamm-Windrad",
 			plant = 6,
 			count = 1,
-		},
-		{
-			id = "perm6x10",
-			type = "product",
-			robux = 1429,
-			robloxId = 3734154630,
-			en = "10 Permanent Wind Turbines",
-			de = "10 Stamm-Windrad",
-			plant = 6,
-			count = 10,
 		},
 	},
 }
