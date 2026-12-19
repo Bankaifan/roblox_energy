@@ -65,7 +65,7 @@ Sim.BOTS = {
 		rank = true,
 		buy = buyer({}, false, Config.shop.skipsPerDay),
 	},
-	-- Ten permanent plants of every type (issue 252): the buyer built each type once and then bought them all.
+	-- The permanent plants of every type up to the limit (issue 252): the buyer built each type once and then bought them all.
 	permanent = {
 		clicks = 8,
 		crankUntil = math.huge,
