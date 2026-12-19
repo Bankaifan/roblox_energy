@@ -18,7 +18,7 @@ local hud = Hud.build(net)
 local market = Market.build(net, hud.language)
 local style = Style.build(net, hud.language)
 local welcome = WelcomeScreen.build(hud.language)
-LeaderboardScreen.build(net, hud.language)
+hud.onLanguage(LeaderboardScreen.build(net, hud.language))
 local snapshot = net:WaitForChild("Snapshot") :: RemoteEvent
 local delta = net:WaitForChild("Delta") :: RemoteEvent
 local env = net:WaitForChild("Env") :: RemoteEvent
