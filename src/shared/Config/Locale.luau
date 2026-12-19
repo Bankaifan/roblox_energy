@@ -676,7 +676,7 @@ Locale.tables = {
 		["kick.loadFailed"] = "Dein Spielstand konnte nicht geladen werden. Bitte tritt erneut bei.",
 		["kick.serverFull"] = "Der Server ist voll. Probier einen anderen Server.",
 		["kick.flood"] = "Zu viele Nachrichten.",
-		["notice.expansion"] = "{owner} hat das Netz auf Stufe {level} erweitert!",
+		["notice.expansion"] = "{owner} hat das Netz auf Stufe {level} ausgebaut!",
 	},
 }
 
