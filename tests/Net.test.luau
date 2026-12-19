@@ -7,7 +7,7 @@ return function(t, load)
 	for _ in Net.messages do
 		count += 1
 	end
-	t.equal(count, 26, "26 messages")
+	t.equal(count, 27, "27 messages")
 	t.equal(Net.messages.RankList.direction, "server", "RankList comes from the server")
 	t.truthy(Net.check("RankRequest", nil), "the leaderboard asks without fields")
 	t.equal(Net.messages.RankRequest.limit.per, 4, "RankRequest allows one request per 4 seconds")
@@ -15,6 +15,10 @@ return function(t, load)
 	t.equal(Net.messages.Tutorial.direction, "server", "Tutorial comes from the server")
 	t.truthy(Net.check("FreeTurbo", nil), "the free Turbo needs no fields")
 	t.truthy(Net.check("MarketOpened", nil) and Net.check("TutorialSkip", nil), "the tutorial messages need no fields")
+
+	local langOk, langMsg = Net.check("SetLanguage", { lang = "de" })
+	t.truthy(langOk and langMsg.lang == "de", "SetLanguage carries one string")
+	t.equal(Net.check("SetLanguage", { lang = 5 }), false, "the language must be a string")
 
 	local ok, clean = Net.check("BuyPlant", { plant = 3, qty = "max", extra = "ignored" })
 	t.truthy(ok, "a valid BuyPlant is accepted")
