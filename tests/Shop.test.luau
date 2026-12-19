@@ -24,8 +24,8 @@ return function(t, load)
 		return Shop.purchase(profile, id, day or DAY, config or Catalogue)
 	end
 
-	-- The catalogue: 28 offers, unique IDs, the Robux prices and names the Bauplan gives.
-	t.equal(#Catalogue.offers, 28, "28 offers")
+	-- The catalogue: 22 offers, unique IDs, the Robux prices and names the Bauplan gives.
+	t.equal(#Catalogue.offers, 22, "22 offers")
 	-- Crank speed: the hand rate, plus the Auto Crank rate with the pass, never above the limit.
 	t.equal(Shop.crankSpeed({ passes = {} }, Catalogue), Catalogue.handCrankRate, "by hand only")
 	t.equal(
@@ -53,7 +53,7 @@ return function(t, load)
 		end
 	end
 	t.equal(passes, 10, "ten passes")
-	t.equal(products, 18, "18 products: two boosters, the Time Skip, three spark packs and twelve permanent plants")
+	t.equal(products, 12, "12 products: two boosters, the Time Skip, three spark packs and six permanent plants")
 	-- The Creator Hub IDs (issue 281, the owner's update): every offer is pinned to its exact ID.
 	local creatorHubIds: { [string]: number } = {
 		founder = 2096875000,
@@ -461,12 +461,12 @@ return function(t, load)
 		Shop.extrasView(builder, DAY, Catalogue, true, 0).permanent.perm1 == true,
 		"the Extras facts hold the offers"
 	)
-	local over = Data.template()
-	over.permanent[1], over.permanent[2] = 10, 2
-	local capped = Shop.envValues(over, Catalogue, false, false).permanent
+	local older = Data.template()
+	older.permanent[1], older.permanent[2] = 10, 2
+	local capped = Shop.envValues(older, Catalogue, false, false).permanent
 	t.equal(capped[1], 3, "a profile above the limit counts only the limit")
 	t.equal(capped[2], 2, "a type below the limit keeps its units")
-	t.equal(over.permanent[1], 10, "and the profile is not changed")
+	t.equal(older.permanent[1], 10, "and the profile is not changed")
 	local planted = Shop.permanentPlant(Catalogue, "perm3")
 	t.truthy(planted ~= nil and planted.id == 3 and planted.count == 1, "permanentPlant names plant and units")
 	t.equal(Shop.permanentPlant(Catalogue, "timeskip"), nil, "another offer is no permanent plant")
