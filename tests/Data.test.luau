@@ -156,6 +156,8 @@ return function(t, load)
 	t.equal(filled.storage.charge, 0, "a missing nested field comes from the template")
 	t.equal(filled.settings.lang, "auto", "a value of the wrong type gets the default")
 	t.equal(filled.settings.sfx, true, "a missing setting is on")
+	t.equal(Data.migrate({ v = 1 }, Steps).settings.lang, "auto", "a profile without settings has no language choice")
+	t.equal(Data.migrate({ v = 1, settings = { lang = "de" } }, Steps).settings.lang, "de", "a saved language is kept")
 
 	-- Nothing negative, NaN or infinite survives a load.
 	local broken = Data.template()
