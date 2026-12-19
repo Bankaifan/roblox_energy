@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.24] - 2026-12-19
+- HANDOVER.md mit dem Stand der offenen PRs, Issues und nächsten Schritte liegt auf main (#453).
+- Ein gekaufter Pass wird jetzt auch dann erkannt, wenn Roblox beim Beitritt zunächst nicht antwortet.
+- Hinweise beim Rauswurf und die Meldung über eine Netzerweiterung erscheinen jetzt auch auf Deutsch.
+- Der Bestenlisten-Knopf wechselt die Sprache jetzt sofort mit, wenn du im Spiel die Sprache umschaltest.
+- Die im Spiel gewählte Sprache gilt jetzt überall: Werkzeuge, Hinweise an Objekten und Meldungen folgen ihr, und sie bleibt beim nächsten Beitritt erhalten.
+
 ## [0.23] - 2026-12-16
 - Eine gekaufte Sonnenstunde oder Turbo-Einspeisung startet jetzt wirklich, und ihr Rest kommt nach einem Server-Neustart zurück.
 - Die Funken-Knoten P3 (Auto-Ausbau) und P8 (dritte Regel) wirken jetzt wie beschrieben, auch ohne die Smart-Zentrale.
