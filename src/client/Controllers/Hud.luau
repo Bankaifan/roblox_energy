@@ -123,8 +123,11 @@ function Hud.build(net: Instance)
 	top.IgnoreGuiInset = true
 	top.Parent = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
 	Theme.fitScreen(top)
-	-- The language of every label: the player's locale at the start, then whatever the Language button chose.
-	local lang: string = Locale.resolve((Players.LocalPlayer :: Player).LocaleId)
+	-- The language of every label: the saved choice the server publishes as the "Language" attribute (else the player's
+	-- locale) at the start, then whatever the Language button chose. The profile loads after the HUD is built, so the
+	-- attribute can arrive later: it is followed below.
+	local me = Players.LocalPlayer :: Player
+	local lang: string = Locale.choose(me:GetAttribute("Language"), me.LocaleId)
 	local function t(key: string, args: { [string]: any }?): string
 		return Locale.t(key, lang, args)
 	end
@@ -164,6 +167,7 @@ function Hud.build(net: Instance)
 		for _, listener in languageListeners do
 			listener()
 		end
+		(net:WaitForChild("SetLanguage") :: RemoteEvent):FireServer({ lang = lang })
 	end)
 	local coins = label(frame, nextOrder())
 	local rate = Instance.new("TextLabel")
@@ -442,6 +446,17 @@ function Hud.build(net: Instance)
 		boost.relabel()
 	end
 	paint()
+	-- The saved choice arrives when the profile has loaded, and again after each accepted change: same path as the button.
+	me:GetAttributeChangedSignal("Language"):Connect(function()
+		local saved = me:GetAttribute("Language")
+		if type(saved) == "string" and Locale.tables[saved] ~= nil and saved ~= lang then
+			lang = saved
+			paint()
+			for _, listener in languageListeners do
+				listener()
+			end
+		end
+	end)
 
 	return {
 		language = function(): string
