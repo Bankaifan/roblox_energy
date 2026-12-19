@@ -320,7 +320,7 @@ function Market.build(net: Instance, language: () -> string)
 		action: TextButton,
 		down: TextButton,
 		up: TextButton,
-		permanent: { TextButton }, -- the permanent plant lines (cyan, small), at most two
+		permanent: { TextButton }, -- the permanent plant lines (cyan, small), at most one
 		data: any,
 	}
 	local pool: { CardUi } = {}
