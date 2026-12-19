@@ -19,6 +19,7 @@ local GameCore = require(Shared:WaitForChild("Core"):WaitForChild("GameCore") ::
 local Work = require(Shared:WaitForChild("Core"):WaitForChild("Work") :: ModuleScript) :: any
 local Toolbelt = require(Shared:WaitForChild("Core"):WaitForChild("Toolbelt") :: ModuleScript) :: any
 local ToolService = require(script.Parent.ToolService)
+local DataService = require(script.Parent.DataService)
 
 local LandService = {}
 
@@ -35,6 +36,7 @@ end
 export type Frame = { origin: Vector3, facing: number, model: Model }
 type Entry = {
 	target: any, -- plant id (1 to 6), "container" or "wired"
+	key: string, -- Locale key of the action text before a stage sets its own
 	prompt: ProximityPrompt,
 	anchor: Part,
 	hold: number, -- seconds the server expects, with Quick Hands (S3) applied
@@ -135,7 +137,7 @@ local function makeEntry(player: Player, plot: Plot, target: any, key: string, h
 	anchor.Parent = plot.frame.model
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "LandPrompt" .. tostring(target)
-	local lang = Locale.resolve(player.LocaleId)
+	local lang = DataService.language(player)
 	local tool = Toolbelt.toolFor(target, Land, Land.start, nil)
 	prompt.ActionText = Locale.t(key, lang)
 	prompt.ObjectText = if tool ~= nil then Locale.t(TOOL_KEYS[tool], lang) else ""
@@ -145,7 +147,7 @@ local function makeEntry(player: Player, plot: Plot, target: any, key: string, h
 	prompt.Enabled = false -- refresh() switches it on once the step is possible
 	prompt.Parent = anchor
 	local entry: Entry =
-		{ target = target, prompt = prompt, anchor = anchor, hold = hold, base = hold, possible = false }
+		{ target = target, key = key, prompt = prompt, anchor = anchor, hold = hold, base = hold, possible = false }
 	table.insert(plot.entries, entry)
 	local name = tostring(target)
 	prompt.PromptButtonHoldBegan:Connect(function(who: Player)
@@ -278,13 +280,29 @@ function LandService.follow(player: Player, plot: Plot, entry: Entry)
 		entry.factor = factor
 		entry.hold = (hold or 0) * factor
 		entry.prompt.HoldDuration = entry.hold
-		entry.prompt.ObjectText = Locale.t(TOOL_KEYS[tool], Locale.resolve(player.LocaleId))
+		entry.prompt.ObjectText = Locale.t(TOOL_KEYS[tool], DataService.language(player))
 		local action = if type(entry.target) == "number" then Toolbelt.actionKey(entry.target, tool) else nil
 		if action ~= nil then
-			entry.prompt.ActionText = Locale.t(action, Locale.resolve(player.LocaleId))
+			entry.prompt.ActionText = Locale.t(action, DataService.language(player))
 		end
 	end
 	entry.prompt.Enabled = cell ~= nil and Toolbelt.inHand(land, entry.target, ToolService.equipped(player), Land, cell)
+end
+
+-- Words every prompt again after the language choice changed: the follow loop sets the text of the stage under the
+-- owner's feet on its next turn (stage nil), the others get the text of their first stage.
+function LandService.relang(player: Player)
+	local plot = plots[player]
+	if plot == nil then
+		return
+	end
+	local lang = DataService.language(player)
+	for _, entry in plot.entries do
+		local tool = Toolbelt.toolFor(entry.target, Land, Land.start, nil)
+		entry.prompt.ActionText = Locale.t(entry.key, lang)
+		entry.prompt.ObjectText = if tool ~= nil then Locale.t(TOOL_KEYS[tool], lang) else ""
+		entry.stage = nil
+	end
 end
 
 -- A broken entry fails every 0.15 s: warn only when the message changes.
