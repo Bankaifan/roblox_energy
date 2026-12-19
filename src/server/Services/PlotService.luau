@@ -21,6 +21,7 @@ local PlantModels = require(script.Parent.PlantModels)
 local PlotGround = require(script.Parent.PlotGround)
 local PlotStyle = require(script.Parent.PlotStyle)
 local LandService = require(script.Parent.LandService)
+local DataService = require(script.Parent.DataService)
 
 local PlotService = {}
 
@@ -307,7 +308,8 @@ local function addPrompt(
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = name
-	prompt.ActionText = Locale.t(key, Locale.resolve(owner.LocaleId))
+	prompt.ActionText = Locale.t(key, DataService.language(owner))
+	prompt:SetAttribute("TextKey", key) -- PlotService.relang words it again after a language change
 	prompt.ObjectText = ""
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = 10
@@ -333,9 +335,25 @@ function PlotService.setCrankOutput(player: Player, output: { [string]: number }
 	end
 	crank.ObjectText = Locale.t(
 		"crank.output",
-		Locale.resolve(player.LocaleId),
+		DataService.language(player),
 		{ turn = ShopView.short(output.turn), second = ShopView.short(output.second) }
 	)
+end
+
+-- Words the furniture prompts of the plot again, after the language choice changed. The crank's second line follows
+-- with the next setCrankOutput; the land prompts are LandService's.
+function PlotService.relang(player: Player)
+	local record = plots[player]
+	if record == nil then
+		return
+	end
+	local lang = DataService.language(player)
+	for _, item in record.model:GetDescendants() do
+		local key = if item:IsA("ProximityPrompt") then item:GetAttribute("TextKey") else nil
+		if key ~= nil then
+			(item :: ProximityPrompt).ActionText = Locale.t(key, lang)
+		end
+	end
 end
 
 -- Control center from U21, one battery unit per storage stage; both are rebuilt only when the number changes.
