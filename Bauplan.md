@@ -117,7 +117,7 @@ Mittagserz.   = Σ Basis_i × Anzahl_i × M_i × (Solar 0,725 | Wind 1,02 | Grun
 Laden/Entl.   = höchstens Speicher_max / 60 pro Sekunde
 Wirkungsgrad  = 85 % beim Laden (mit U22: 95 %)
 
-Netz-Ausbau   = erlaubt, wenn Einnahmen im Lauf ≥ 10 Mio. × 6^Netzstufe
+Netz-Ausbau   = erlaubt, wenn Einnahmen im Lauf ≥ 10 Mio. × 6^Netzstufe (Stufen 2 bis 6 liegen darunter, siehe Tabelle)
 Funken        = 8 + 3 × bisherige Netzstufe
 
 Offline       = Schnittrate × min(Abwesenheit, Deckel) × Wirkungsgrad_offline
