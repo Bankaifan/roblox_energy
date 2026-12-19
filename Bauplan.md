@@ -282,6 +282,7 @@ Elf Angebote ohne Zufall. Im mittleren Szenario des Design-Dokuments tragen sie 
 **Grundsätze**
 
 - Pässe verkaufen Bequemlichkeit und Zeit. Was die Spielstärke betrifft, können Gratis-Spieler später selbst freischalten, mit Ausnahme von Premium-Tarif und Langzeit-Zähler.
+- Benannte Ausnahme von „Pässe verkaufen Bequemlichkeit“: Stamm-Anlagen werden einzeln verkauft, höchstens 3 pro Typ, und sind damit nur so stark wie der Premium-Tarif allein.
 - Gekaufte Multiplikatoren sind gedeckelt: Premium-Tarif ×1,5 mal höchstens ein Booster ×2 ergibt ×3. Booster stapeln sich nicht in der Stärke, nur in der Dauer bis 60 Minuten.
 - Kein Kaufhinweis in den ersten 10 Minuten, keine Pop-ups, keine Countdown-Angebote.
 
