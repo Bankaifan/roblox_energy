@@ -17,6 +17,8 @@ local BoostService = require(script.Parent.BoostService) :: any
 local PurchaseGranted = Enum.ProductPurchaseDecision.PurchaseGranted
 local NotProcessedYet = Enum.ProductPurchaseDecision.NotProcessedYet
 local SAVE_WAIT_SECONDS = 15 -- a receipt waits for its save; Roblox lets the callback take a while
+-- A pass check Roblox did not answer is asked again after each of these pauses (seconds), then given up.
+local PASS_RETRY_SECONDS = { 5, 15, 45, 120 }
 
 local PurchaseService = {}
 
@@ -273,20 +275,53 @@ function PurchaseService.claimYield(player: Player)
 	end
 end
 
--- Asks Roblox whether the player owns this pass. A failed call counts as not owned, so it grants nothing.
--- UserOwnsGamePassAsync is the engine method (MarketplaceService reference); a started free trial is no confirmation.
-function PurchaseService.confirmPass(player: Player, offer: any): boolean
+-- Asks Roblox whether the player owns this pass: true or false when Roblox answers, nil when the call failed (a failed
+-- call is no answer; checkPasses asks again). UserOwnsGamePassAsync is the engine method (MarketplaceService
+-- reference); a started free trial is no confirmation.
+function PurchaseService.confirmPass(player: Player, offer: any): boolean?
 	local ok, owned = pcall(function(): boolean
 		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, offer.robloxId)
 	end)
-	return ok and owned == true
+	if not ok then
+		return nil
+	end
+	return owned == true
 end
 
--- Asks Roblox for every pass with an ID; only a confirmed pass is granted.
+-- The pause between two pass checks; the Studio test replaces it so it does not wait.
+PurchaseService.pause = task.wait :: (number) -> any
+
+-- Asks again after each pause until Roblox answers or the player has left; a late true grants the pass like a purchase
+-- in this session (grantPass). The failure is logged once, here.
+local function retryPass(player: Player, offer: any)
+	warn(`[PurchaseService] pass check failed for user {player.UserId}, pass {offer.id}; asking again`)
+	task.spawn(function()
+		for _, seconds in PASS_RETRY_SECONDS do
+			PurchaseService.pause(seconds)
+			if player.Parent == nil then
+				return
+			end
+			local owned = PurchaseService.confirmPass(player, offer)
+			if owned ~= nil then
+				if owned then
+					PurchaseService.grantPass(player, offer.id)
+				end
+				return
+			end
+		end
+	end)
+end
+
+-- Asks Roblox for every pass with an ID; only a confirmed pass is granted, a failed call is repeated.
 function PurchaseService.checkPasses(player: Player)
 	for _, offer in Catalogue.offers do
-		if offer.type == "pass" and offer.robloxId > 0 and PurchaseService.confirmPass(player, offer) then
-			PurchaseService.grantPass(player, offer.id)
+		if offer.type == "pass" and offer.robloxId > 0 then
+			local owned = PurchaseService.confirmPass(player, offer)
+			if owned then
+				PurchaseService.grantPass(player, offer.id)
+			elseif owned == nil then
+				retryPass(player, offer)
+			end
 		end
 	end
 end
