@@ -114,7 +114,7 @@ local function permanentLines(input: Input, index: number): { Button }?
 	for _, entry in input.offers or {} do
 		local offer = findOffer(input.shop, entry.id)
 		if offer ~= nil and offer.plant == index and facts.permanent[entry.id] == true then
-			local text = input.t("market.permanent",{ count = offer.count, price = math.floor(entry.price + 0.5) })
+			local text = input.t("market.permanent", { count = offer.count, price = math.floor(entry.price + 0.5) })
 			table.insert(lines, { text = text, enabled = true, offer = entry.id })
 		end
 	end
