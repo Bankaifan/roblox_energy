@@ -7,7 +7,7 @@ Stand: 15.12.2026, `main` bei `8c65045` (Version 0.22). Geprüft ohne Roblox Stu
 1. Das Fundament ist solide: Die Spiellogik liegt in einem reinen Kern, der Server rechnet jede Aktion selbst nach, und ich habe keinen Weg gefunden, wie ein Client sich Geld, Upgrades oder Käufe erschleichen kann.
 2. Ein kritischer Fehler: Gekaufte Sonnenstunden und Turbo-Einspeisungen wurden bezahlt und gespeichert, aber nie gestartet. Behoben in PR #479.
 3. Drei wichtige Fehler sind ebenfalls behoben (PRs #475, #476, #482): wirkungslose Funken-Knoten P3/P8, eine ungeschützte Server-Schleife und fehlende Reaktion, wenn ein anderer Server den Spielstand übernimmt.
-4. Die Balance trifft den ersten Netz-Ausbau für gemächliche Spieler (34 Minuten), danach stockt es für alle außer dem Optimal-Spieler: 36 bis 72 Minuten pro Stufe statt 12 bis 25. Booster lassen sich ohne Premium auf ×3 kombinieren, der Bauplan erlaubt ×2.
+4. Die Balance trifft den ersten Netz-Ausbau für gemächliche Spieler (34 Minuten), danach stockt es für alle außer dem Optimal-Spieler: 36 bis 72 Minuten pro Stufe statt 12 bis 25. Booster lassen sich ohne Premium auf ×3 kombinieren, der Bauplan erlaubt ×2. Nachtrag 19.12.2026: Beides ist geändert, zusammen mit schwächeren Dauer-Kraftwerken (Entscheidungen 1 bis 3).
 5. Der Studio-Lauf vom 19.12.2026 bestätigt die Booster-Korrektur (Start, Neustart, Wiederbeitritt) und den Fehlerschutz. Vor einer Veröffentlichung fehlen noch der Zwei-Spieler-Test, die Spielstand-Übernahme und die Leistungsmessung.
 
 ## Was geprüft wurde und womit
@@ -39,9 +39,9 @@ Nicht prüfbar ohne Studio: alles, was Roblox-Dienste braucht (DataStore, Market
 **Fehlt:** Messpunkte für Analytics; `MaxPlayers = 8` steht nicht im Repo (Studio-Einstellung); `tests/fixtures`; `HANDOVER.md` (AGENTS.md verweist darauf, PR #455 ist dazu offen).
 
 **Weicht ab:**
-- Shop: 28 Angebote statt der im Bauplan beschriebenen, darunter Funken-Pakete und Dauer-Kraftwerke gegen Robux (Entscheidung 2).
+- Shop: 22 Angebote (bis PR #507 waren es 28) statt der im Bauplan beschriebenen, darunter Funken-Pakete und Dauer-Kraftwerke gegen Robux (Entscheidung 2).
 - Zeitsprung: 20 Minuten (`Config/Shop.luau`, 1200 s) statt 1 Stunde.
-- Booster addieren sich in der Stärke (Entscheidung 1).
+- Booster addierten sich in der Stärke (Entscheidung 1, behoben: PR #506).
 - Zielwerte: Die Toleranzen in `docs/balance/tolerances.md` wurden gegenüber dem Bauplan geweitet (Issue #35); Z2 liegt bei 46 Minuten statt 26 bis 32.
 - Zusätzlich gebaut, nicht im Bauplan: Land und Werkzeuge, Themen, Tutorial, Fluss, Prognose-Regel.
 - Struktur: eine einzige Locale-Datei, kein `Types`/`Format`-Modul. Unkritisch.
@@ -78,7 +78,7 @@ Nicht prüfbar ohne Studio: alles, was Roblox-Dienste braucht (DataStore, Market
 - Was passiert: Beim Beitritt werden die Pass-Merker gelöscht und neu abgefragt. Schlägt die Abfrage fehl, gilt der Pass als nicht vorhanden, und es gibt keinen zweiten Versuch.
 - Behebung: Fehlgeschlagene Abfragen (Fehler, nicht „nein“) im Abstand von etwa 30 Sekunden wiederholen.
 
-**W5 – Booster addieren sich ohne Premium zu ×3** (Entscheidung 1, nicht geändert)
+**W5 – Booster addieren sich ohne Premium zu ×3** (Entscheidung 1, behoben: PR #506)
 - Wo: `src/shared/Core/Shop.luau:221-231`.
 - Was passiert: Turbo verdoppelt den Verkaufspreis, die Sonnenstunde hebt die Erzeugung um bis zu ×1,5, zusammen ×3. Der Bauplan sagt: höchstens ein Booster wirkt, ×2. Gemessen: Turbo und Sonnenstunde dauerhaft ohne Premium bringen den ersten Ausbau in 9,5 Minuten, schneller als mit Premium und beiden (10,2).
 
@@ -115,7 +115,7 @@ Nicht prüfbar ohne Studio: alles, was Roblox-Dienste braucht (DataStore, Market
 - `src/client/Controllers/Market.luau:887-889`: Bei offenem Markt wird bei jedem Delta neu gezeichnet, mit vielen `GetTextSize`-Aufrufen. Nur neu zeichnen, wenn sich die Karten ändern.
 - `src/client/Controllers/TutorialGuide.luau:118-122` und `Market.luau:861-870`: Hervorhebungs-Schleifen laufen dauerhaft, auch ohne Ziel.
 
-**W12 – Spätere Stufen stocken für alle außer dem Optimal-Spieler** (Entscheidung 3, nicht geändert)
+**W12 – Spätere Stufen stocken für alle außer dem Optimal-Spieler** (Entscheidung 3, geändert: PR #509)
 - Zahlen im Abschnitt „Wirtschaft“. Der Bauplan nennt 12 bis 25 Minuten pro späterer Stufe.
 
 ### Kleinkram
@@ -202,6 +202,10 @@ Der Optimal-Bot braucht 13 bis 24 Minuten pro Stufe, das passt zum Bauplan (12 b
 | W6 Kurbelzeit des Mess-Bots | #487 | mit diesem Nachtrag |
 | W7 Balance-Grenzen aus einer Quelle | #485 | #498 |
 | W9 Server-Texte auf Deutsch und Englisch | #486 | #497 |
+| W8 Sprachwahl speichern und überall anwenden | #490 | #502 |
+| W5 Nur ein Booster wirkt | #503 | #506 |
+| Dauer-Kraftwerke: höchstens 3 je Typ (Entscheidung 2) | #504 | #507 |
+| W12 Kosten der Stufen 2 bis 6 | #505 | #509 |
 
 Stand beim Schreiben: Die CI war bei allen vier PRs grün, einschließlich der Luau-Prüfungen und der Balance-Kampagne. Der Review-Bot des Repos hat #475 und #476 freigegeben. Bei #479 verlangt er weitere Studio-Tests (Turbo-Kauf, Abgleich, Verlassen). Bei #477 verlangte er einen Studio-Test für den neuen Kick-Pfad; die Repo-Automatik hat #477 daraufhin geschlossen, die Aufgabe #474 neu gestartet und die gleiche Korrektur mit Test als #482 gemergt.
 
@@ -246,11 +250,11 @@ Kein Fehler, aber aufgefallen: Die HUD-Zeile „Preis x…“ zeigt nur den Mark
 
 ## Entscheidungen für Daniel
 
-1. **Dürfen sich zwei Booster verstärken?** Wer Turbo und Sonnenstunde gleichzeitig hat, verdient ohne Premium dreimal so viel. Der Bauplan sagt: Es wirkt immer nur einer, also doppelt; mehrere Booster verlängern nur die Zeit. Empfehlung: dem Bauplan folgen. Sonst ist die Kombination aus zwei Boostern stärker als Premium und macht Premium unattraktiv.
-2. **Funken-Pakete und Dauer-Kraftwerke gegen Robux:** Der Bauplan sagt, Pässe verkaufen Bequemlichkeit, keinen Fortschritt. Die Planungsnotiz zum Land sagt sogar, Funken würden nie verkauft. Im Shop gibt es beides, und zehn Dauer-Kraftwerke bringen in der ersten Stunde das 37-Fache. Empfehlung: bewusst entscheiden. Wenn es bleiben soll, den Bauplan anpassen und die Dauer-Kraftwerke schwächer oder teurer machen; so wie jetzt entwertet ein Kauf die erste Spielstunde.
-3. **Tempo nach dem ersten Ausbau:** Der erste Ausbau passt für normale Spieler (34 Minuten). Danach braucht ein gemächlicher Spieler 36 bis 72 Minuten pro Stufe, geplant waren 12 bis 25. Empfehlung: zuerst den Mess-Bot reparieren (Punkt 4), dann die Kosten der Stufen 2 bis 6 senken, bis ein gemächlicher Spieler bei etwa 30 Minuten pro Stufe liegt. Die Zielwerte im Bauplan sollten für einen normalen Spieler gelten, nicht für den perfekten.
+1. **Dürfen sich zwei Booster verstärken?** Wer Turbo und Sonnenstunde gleichzeitig hat, verdient ohne Premium dreimal so viel. Der Bauplan sagt: Es wirkt immer nur einer, also doppelt; mehrere Booster verlängern nur die Zeit. Empfehlung: dem Bauplan folgen. Sonst ist die Kombination aus zwei Boostern stärker als Premium und macht Premium unattraktiv. Nachtrag 19.12.2026: Umgesetzt (Issue #503, PR #506). Annahme: Laufen beide, wirkt der Turbo (×2, der stärkere und der eigene); die Sonnenstunde wirkt nur, solange kein Turbo läuft. Beide Zeiten laufen dabei weiter ab.
+2. **Funken-Pakete und Dauer-Kraftwerke gegen Robux:** Der Bauplan sagt, Pässe verkaufen Bequemlichkeit, keinen Fortschritt. Die Planungsnotiz zum Land sagt sogar, Funken würden nie verkauft. Im Shop gibt es beides, und zehn Dauer-Kraftwerke bringen in der ersten Stunde das 37-Fache. Empfehlung: bewusst entscheiden. Wenn es bleiben soll, den Bauplan anpassen und die Dauer-Kraftwerke schwächer oder teurer machen; so wie jetzt entwertet ein Kauf die erste Spielstunde. Nachtrag 19.12.2026: Dauer-Kraftwerke sind auf 3 je Typ begrenzt, die Zehnerpakete sind aus dem Shop entfernt (Issue #504, PR #507). Die Grenze 3 stammt aus der Messung (Optimal-Bot, Minuten bis Stufe 6 mit den alten Stufenkosten): ohne Kauf 102,9; 1 je Typ 90,9; 3 je Typ 84,3; 10 je Typ 72,7; Premium allein 84,1. Mit 3 je Typ lag der Kauf also gleichauf mit Premium. Meine erste Einschätzung („das 37-Fache entwertet die erste Stunde“) war zu hart: Der Faktor entsteht erst nach dem ersten Ausbau und wächst über die Neustarts. Funken-Pakete sind unverändert; der Bauplan ist an dieser Stelle noch nicht angepasst. Offen: Mit den kürzeren Stufen aus Punkt 3 sind 3 Dauer-Kraftwerke wieder stärker als Premium (Stufe 6 nach 50,0 gegen 60,0 Minuten).
+3. **Tempo nach dem ersten Ausbau:** Der erste Ausbau passt für normale Spieler (34 Minuten). Danach braucht ein gemächlicher Spieler 36 bis 72 Minuten pro Stufe, geplant waren 12 bis 25. Empfehlung: zuerst den Mess-Bot reparieren (Punkt 4), dann die Kosten der Stufen 2 bis 6 senken, bis ein gemächlicher Spieler bei etwa 30 Minuten pro Stufe liegt. Die Zielwerte im Bauplan sollten für einen normalen Spieler gelten, nicht für den perfekten. Nachtrag 19.12.2026: Umgesetzt (Issue #505, PR #509). Nötiger Umsatz der Stufen 2 bis 6 jetzt 12, 30, 50, 250 und 900 Mio. (vorher 60 Mio. bis 78 Mrd.); Stufe 1 und die Stufen 7 bis 10 sind unverändert. Gemessen für den gemächlichen Spieler aus `scripts/economy.luau`: 29,0, 29,4, 30,3, 30,8 und 30,1 Minuten pro Stufe, über 9 Zufallsreihen und 3 Startzeiten 24 bis 42 Minuten. Die Zielbereiche in `docs/balance/tolerances.md` sind dafür neu gesetzt; der Bericht zeigt 0 von 11 Zeilen außerhalb. Nebenwirkungen, bewusst in Kauf genommen: Der Optimal-Bot braucht nur noch 9 bis 13 Minuten pro Stufe und erreicht Stufe 6 nach 73 Minuten (Bauplan: 100 bis 130). Stufe 7 bleibt für den gemächlichen Spieler bei etwa 97 Minuten, ein Sprung nach 30. Die Kostenkurve ist bis Stufe 6 fast flach und springt danach. Sauberer wäre ein Startbonus nach jedem Ausbau statt niedrigerer Kosten, denn die Zeit steckt im Neuaufbau, nicht im Umsatzziel; das ist ein Vorschlag, nicht umgesetzt.
 4. **Mess-Bot reparieren:** Der „Gelegenheitsspieler“ in der Simulation hört nach dem ersten Ausbau auf zu kurbeln und kommt kaum noch voran. Die Zahlen, an denen die Balance geprüft wird, sind dadurch zu pessimistisch, und eine Toleranz wurde deshalb geweitet. Empfehlung: reparieren und die Toleranzen danach neu festlegen. Die Berichtszahlen ändern sich dadurch, das Spiel selbst nicht. Nachtrag 19.12.2026: Repariert (Issue #487). Die Berichtszahlen haben sich dadurch nicht geändert, die Toleranzen bleiben also, wie sie sind; der langsame Fortschritt des Gelegenheitsspielers ist echt (siehe W6 und Punkt 3).
-5. **Sprache merken:** Der Sprachumschalter gilt nur bis zum Verlassen, und ein Teil der Texte folgt ihm nicht. Empfehlung: die Wahl speichern und für alle Texte verwenden. Kleiner Umbau.
+5. **Sprache merken:** Der Sprachumschalter gilt nur bis zum Verlassen, und ein Teil der Texte folgt ihm nicht. Empfehlung: die Wahl speichern und für alle Texte verwenden. Kleiner Umbau. Nachtrag 19.12.2026: Umgesetzt (Issue #490, PR #502), in Studio noch nicht gelaufen.
 6. **Zeitsprung 20 Minuten oder 1 Stunde?** Der Bauplan nennt eine Stunde, eingebaut sind 20 Minuten. Empfehlung: 20 Minuten behalten (weniger Sprung im Fortschritt) und den Bauplan anpassen.
 7. **Wem gehört die Sonnenstunde, wenn der Käufer geht?** Jetzt bleibt sie beim Server, damit die anderen nicht plötzlich im Dunkeln stehen; nur der letzte Spieler nimmt den Rest mit. Empfehlung: so lassen. Die Alternative (sie geht immer mit dem Käufer) ist für den Käufer besser, für die Mitspieler überraschend.
 8. **Fehlende Pass-Antwort von Roblox:** Antwortet Roblox beim Beitritt nicht, fehlt dem Spieler sein Pass bis zum nächsten Beitritt. Empfehlung: im Hintergrund wiederholen (W4). Kein Risiko, nächster kleiner PR.
