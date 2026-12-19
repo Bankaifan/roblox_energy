@@ -1,6 +1,6 @@
 # Review: Power Grid Incremental
 
-Stand: 15.12.2026, `main` bei `8c65045` (Version 0.22). Geprüft ohne Roblox Studio und ohne Studio-MCP.
+Stand: 15.12.2026, `main` bei `8c65045` (Version 0.22). Geprüft ohne Roblox Studio und ohne Studio-MCP. Nachtrag vom 19.12.2026: Studio-Lauf auf `main` bei `91488a2` (Version 0.23), siehe „Studio-Lauf vom 19.12.2026“.
 
 ## Gesamturteil
 
@@ -8,7 +8,7 @@ Stand: 15.12.2026, `main` bei `8c65045` (Version 0.22). Geprüft ohne Roblox Stu
 2. Ein kritischer Fehler: Gekaufte Sonnenstunden und Turbo-Einspeisungen wurden bezahlt und gespeichert, aber nie gestartet. Behoben in PR #479.
 3. Drei wichtige Fehler sind ebenfalls behoben (PRs #475, #476, #482): wirkungslose Funken-Knoten P3/P8, eine ungeschützte Server-Schleife und fehlende Reaktion, wenn ein anderer Server den Spielstand übernimmt.
 4. Die Balance trifft den ersten Netz-Ausbau für gemächliche Spieler (34 Minuten), danach stockt es für alle außer dem Optimal-Spieler: 36 bis 72 Minuten pro Stufe statt 12 bis 25. Booster lassen sich ohne Premium auf ×3 kombinieren, der Bauplan erlaubt ×2.
-5. Vor einer Veröffentlichung fehlen die Studio-Prüfungen (Testkauf, Zwei-Spieler-Test, Leistungsmessung); die Schritte stehen unten.
+5. Der Studio-Lauf vom 19.12.2026 bestätigt die Booster-Korrektur (Start, Neustart, Wiederbeitritt) und den Fehlerschutz. Vor einer Veröffentlichung fehlen noch der Zwei-Spieler-Test, die Spielstand-Übernahme und die Leistungsmessung.
 
 ## Was geprüft wurde und womit
 
@@ -21,7 +21,7 @@ Stand: 15.12.2026, `main` bei `8c65045` (Version 0.22). Geprüft ohne Roblox Stu
 | `lune run scripts/balance` (ganze Kampagne, gut 4 Minuten) | läuft durch, `docs/balance` bleibt unverändert |
 | `luau-lsp analyze` über ganz `src` (ohne `Vendor`) | 192 Typ-Meldungen, fast alle Rauschen des nicht-strikten Modus (optionale Werte, Testdateien, dynamischer Zugriff auf `Enum.Material`). Die CI prüft nur `src/client` auf unbekannte Eigenschaften, das ist grün. Kein Laufzeitfehler darunter gefunden. |
 | `lune run scripts/economy` (neu, siehe unten) | läuft, etwa 1 Minute |
-| Studio-Tests (`src/server/**/*.test.luau`, TestRunner) | **nicht gelaufen**, brauchen Studio |
+| Studio-Tests (`src/server/**/*.test.luau`, TestRunner) | beim Review nicht gelaufen. Nachtrag 19.12.2026: 45 bestanden, 1 fehlgeschlagen (`Session`, ein Fehler im Test selbst, PR #491) |
 
 Nicht prüfbar ohne Studio: alles, was Roblox-Dienste braucht (DataStore, MarketplaceService, Replikation, Leistung, Darstellung). Diese Teile habe ich nur gelesen.
 
@@ -202,7 +202,7 @@ Stand beim Schreiben: Die CI war bei allen vier PRs grün, einschließlich der L
 
 Jeder PR wurde von einem Entwickler-Agenten geschrieben, von mir als Test-Rolle mit allen Werkzeugen geprüft und von einem getrennten Review-Agenten gelesen. Beim Booster-PR fand das Review zwei Wettlauf-Fehler (doppelter Start beim Beitritt, Verlust beim Verlassen während eines Kaufs); beide sind eingearbeitet. #476 und #479 ändern verschiedene Stellen derselben Datei `Session.luau`; die Reihenfolge beim Mergen ist egal.
 
-Nicht umgesetzt, obwohl ohne Studio machbar: W4, W6, W7, W9. Grund: Das Repo deckelt offene Pull Requests auf 5 (AGENTS.md). Mit den zwei schon offenen (#455, #461), den vier Korrekturen und diesem Bericht ist der Deckel bereits überschritten. W6 und W7 ändern außerdem die gemessenen Balance-Zahlen.
+Nicht umgesetzt, obwohl ohne Studio machbar: W4, W6, W7, W9. Grund: Das Repo deckelt offene Pull Requests auf 5 (AGENTS.md). Mit den zwei schon offenen (#455, #461), den vier Korrekturen und diesem Bericht ist der Deckel bereits überschritten. W6 und W7 ändern außerdem die gemessenen Balance-Zahlen. Nachtrag 19.12.2026: Dafür gibt es jetzt die Issues #484 (W4), #487 (W6), #485 (W7) und #486 (W9).
 
 ## Annahmen
 
@@ -217,21 +217,27 @@ Nicht umgesetzt, obwohl ohne Studio machbar: W4, W6, W7, W9. Grund: Das Repo dec
 - Die Repo-Automatik hat die Zweige der PRs neu geschrieben (gleicher Inhalt, neue Commit-Nummern).
 - Dieser Bericht und `scripts/economy.luau` brauchen kein Changelog-Fragment (nichts für Spieler Sichtbares).
 
-## Nur in Studio prüfbar
+## Studio-Lauf vom 19.12.2026
 
-1. **Alle Server-Tests:** `rojo serve test.project.json`, in Studio verbinden, starten. Der TestRunner muss alle Tests grün melden, besonders `PurchaseService`, `BoostService`, `DataService` und `Session`. Der Test `PurchaseService.test.luau` wurde in PR #479 geändert und ist ungelaufen.
-2. **Testkauf Sonnenstunde** (nach PR #479): kaufen, das Banner mit Restzeit erscheint, die Erzeugung steigt. Server beenden und neu starten: der Rest läuft wieder an.
-3. **Testkauf Turbo:** kaufen, Verkaufspreis ×2. Server verlassen und wieder beitreten: der Rest ist noch da und läuft weiter.
-4. **Zwei Spieler:** A kauft eine Sonnenstunde, B sieht Banner und Wirkung. A verlässt den Server: Bei B läuft sie weiter. A tritt neu bei: A bekommt sie nicht ein zweites Mal.
-5. **Letzter Spieler:** allein eine Sonnenstunde kaufen, nach zwei Minuten gehen, neu beitreten: der Rest (etwa 8 Minuten) läuft wieder an. Dabei im Protokoll prüfen, in welcher Reihenfolge `PlayerRemoving` und `BindToClose` feuern.
-6. **Funken-Knoten** (nach PR #475): P3 ohne Smart-Zentrale kaufen, der Auto-Ausbau-Schalter lässt sich einschalten und baut. P8 kaufen: der dritte Regelplatz und die Prognose-Regel sind verfügbar.
-7. **Spielstand-Übernahme** (PR #482, schon auf `main`): mit zwei Studio-Servern oder einem zweiten Gerät denselben Account auf einem zweiten Server anmelden. Der erste wird mit dem neuen Hinweis entfernt, in der richtigen Sprache.
-8. **Fehlerschutz** (nach PR #476): In einem Testlauf im Schritt eines Spielers künstlich einen Fehler auslösen. Die Meldung erscheint im Protokoll, die anderen Spieler verdienen weiter.
-9. **Leistung Client:** MicroProfiler öffnen, auf `glowPlants` in `World.client` und auf den Markt bei geöffnetem Fenster achten (W11).
-10. **Leistung Server:** MicroProfiler auf `PlotService.update`; „Network Out“ mit 8 herumlaufenden Spielern messen (W10).
-11. **Sprache:** Sprache umschalten und prüfen, welche Texte englisch bleiben (Hinweise an Objekten, Werkzeuge, Meldungen, Kick-Texte).
-12. **Servergröße:** In den Spiel-Einstellungen `MaxPlayers` auf 8 stellen.
-13. **Fremde Bedienelemente:** In der Befehlsleiste `workspace.Plots:GetDescendants()` nach `ProximityPrompt`, `ClickDetector` und `Seat` durchsuchen, die nicht vom Spiel stammen.
+Gemessen von einer zweiten Sitzung auf Daniels Rechner über Studio-MCP (nur lesen und testen), `main` bei `91488a2`. Die Werte sind von dort übernommen, nicht in dieser Sitzung gemessen. Die Schritte 1, 8, 11 und 13 liefen mit `test.project.json`, die Neustart-Teile von 2, 3 und 5 mit `default.project.json`, weil das Testprojekt den Spielstand nur im Arbeitsspeicher hält (`DataService.useMock`).
+
+| Nr. | Schritt | Ergebnis | Beleg |
+|---|---|---|---|
+| 1 | Alle Server-Tests | fehlgeschlagen | 45 bestanden, 1 fehlgeschlagen. Nur `Session` fällt: `TutorialService:46: attempt to index nil with 'FireClient'`. Der Test-Attrappe fehlte die Tutorial-Nachricht; danach blieben zwei Testspieler im Spiel. Issue #488, PR #491. `PurchaseService`, `BoostService` und `DataService` bestehen. |
+| 2 | Testkauf Sonnenstunde | bestanden | Banner mit Restzeit, Erzeugung 0,150 → 0,300. Neustart: vorher „noch 8:01“, gespeichert 477,3 s, nach dem Neustart „noch 7:49“ und weiterlaufend. |
+| 3 | Testkauf Turbo | bestanden | Einkommensfaktor 1,50 → 3,00 (Flaute ×1,5 mal Turbo ×2). Raus und wieder rein: vorher „noch 13:01“, gespeichert 777,3 s, danach 770,8 s. |
+| 4 | Zwei Spieler, Sonnenstunde | offen | Braucht Studios lokalen Server mit 2 Spielern, von Hand. |
+| 5 | Letzter Spieler geht | bestanden | Nach 2 Minuten „noch 8:02“, gespeichert 478,8 s, nach dem Wiederkommen „noch 7:50“. Reihenfolge in drei Messungen: erst `PlayerRemoving`, 9 bis 30 ms später `BindToClose` mit 0 Spielern. |
+| 6 | Funken-Knoten P3 und P8 | offen | Das Testkonto besitzt den Smart-Hub-Pass und hat 0 Funken. Braucht ein Konto ohne Pass mit 8 und 70 Funken. |
+| 7 | Spielstand-Übernahme (PR #482) | offen | Braucht zwei Server auf demselben DataStore. |
+| 8 | Fehlerschutz (PR #476) | bestanden | Der Schritt der zwei hängengebliebenen Testspieler scheiterte jede Sekunde mit Meldung im Protokoll, der echte Spieler verdiente weiter (Coins 623,0 → 637,7 in 6,5 s). |
+| 9 | Leistung Client | offen | Der MicroProfiler zeigt Skripte nur namenlos; `glowPlants` ließ sich nicht zuordnen. Die Bildzeit war bei 60 Bildern pro Sekunde gedeckelt und sagt nichts aus. |
+| 10 | Leistung Server mit 8 Spielern | offen | Braucht 8 Clients. |
+| 11 | Sprache umschalten | fehlgeschlagen | Konto `de-de`, auf Englisch umgeschaltet: Werkzeugname und alle Objekt-Hinweise bleiben deutsch, weil der Server die Kontosprache nimmt (Issue #490, Entscheidung 5). Der Bestenlisten-Knopf hing eine Umschaltung hinterher (Issue #489, PR #492). HUD, Markt, Tutorial und Bestenliste wechseln richtig. Meilenstein- und Kick-Texte wurden nicht ausgelöst. |
+| 12 | Servergröße | offen | `MaxPlayers` steht auf 60. Auf 8 stellen (Spiel-Einstellungen, Daniel). |
+| 13 | Fremde Bedienelemente | bestanden | `workspace.Plots`: 33 `ProximityPrompt`, alle vom Spiel; 0 `ClickDetector`, 0 `Seat`. |
+
+Kein Fehler, aber aufgefallen: Die HUD-Zeile „Preis x…“ zeigt nur den Marktpreis aus Tageszeit und Wetter; den Turbo zeigt sein eigenes Banner.
 
 ## Entscheidungen für Daniel
 
