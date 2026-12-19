@@ -246,11 +246,11 @@ Jede Stufe ändert Schild und Randfarbe des Grundstücks, sichtbar für alle. St
 | Stufe | Name | Nötige Einnahmen im Lauf | Multiplikator danach | Funken |
 | --- | --- | --- | --- | --- |
 | 1 | Straße / Street | 10 Mio. | ×1,6 | 8 |
-| 2 | Dorf / Village | 60 Mio. | ×2,6 | 11 |
-| 3 | Kleinstadt / Town | 360 Mio. | ×4,1 | 14 |
-| 4 | Stadt / City | 2,2 Mrd. | ×6,6 | 17 |
-| 5 | Landkreis / County | 13 Mrd. | ×10,5 | 20 |
-| 6 | Region / Region | 78 Mrd. | ×16,8 | 23 |
+| 2 | Dorf / Village | 12 Mio. | ×2,6 | 11 |
+| 3 | Kleinstadt / Town | 30 Mio. | ×4,1 | 14 |
+| 4 | Stadt / City | 50 Mio. | ×6,6 | 17 |
+| 5 | Landkreis / County | 250 Mio. | ×10,5 | 20 |
+| 6 | Region / Region | 900 Mio. | ×16,8 | 23 |
 | 7 | Land / Country | 470 Mrd. | ×26,8 | 26 |
 | 8 | Kontinent / Continent | 2,8 Bio. | ×42,9 | 29 |
 | 9 | Planet / Planet | 17 Bio. | ×68,7 | 32 |
