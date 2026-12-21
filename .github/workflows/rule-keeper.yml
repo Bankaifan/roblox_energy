@@ -66,7 +66,7 @@ jobs:
           EXTRA_INSTALL: ${{ vars.EXTRA_INSTALL }}
         run: bash tools/ci/install_tools.sh
       - id: claude
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        uses: anthropics/claude-code-action@a052a3efa871868d76f33efdaf97d0a367b6798d # v1.0.297
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         with:
@@ -92,8 +92,9 @@ jobs:
             not edited here; name them in the PR body.
             If nothing is worth changing, do nothing. Otherwise first run `gh pr list --state open --search "head:agent/rule-keeper-"`
             and stop if one is open. The workflow already created the branch `${{ steps.branch.outputs.branch }}` from main and
-            checked it out: make the edits on it (do not create, switch or check out branches yourself), run plain `make check`
-            (the tools are already installed: never `pip install`, no `&&`, `;` or redirects), commit, run `git push origin HEAD` and open ONE PR (English, ASCII title, body max 5 lines) with a reason per change.
+            checked it out: make the edits on it (do not create, switch or check out branches yourself), run exactly `make check`
+            as the whole command (the allow rule is the exact string: no `2>&1`, pipe, `cd`, `-j`, other target or extra word;
+            the tools are already installed: never `pip install`, no `&&`, `;` or redirects), commit, run `git push origin HEAD` and open ONE PR (English, ASCII title, body max 5 lines) with a reason per change.
             Never edit main directly, never merge: the PR takes the normal path (CI, reviewer, train).
             Finish with the required last line `Conclusion: <one sentence: what you found or why you did nothing>`.
           claude_args: >-
