@@ -1,7 +1,7 @@
 {
   "template": "Bankaifan/agent-template",
-  "synced_sha": "3b6364e1c5fb7450f3761ccd6061f0519e34bad8",
-  "synced_version": "1.122",
+  "synced_sha": "7c2dc1d215b2021d602bcb6b5eec8717cc5ee482",
+  "synced_version": "1.123",
   "managed": [
     ".github/workflows/",
     ".github/claude-judge-settings.json",

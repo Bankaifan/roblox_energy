@@ -177,7 +177,7 @@ jobs:
         if: steps.gate.outputs.skip != 'true' && steps.pre.outputs.work == 'true'
         run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - id: claude
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        uses: anthropics/claude-code-action@a052a3efa871868d76f33efdaf97d0a367b6798d # v1.0.297
         if: steps.gate.outputs.skip != 'true' && steps.pre.outputs.work == 'true'
         continue-on-error: true  # a transient API error (is_error after one turn) is tolerated by `Fail a silent run`
         env:
@@ -209,7 +209,7 @@ jobs:
             1. The script counted free slots (PRs waiting only for Daniel, parked issues and issues
                with a merged PR do not count): free agent:dev slots ${{ steps.pre.outputs.free_dev }}, free PR slots
                ${{ steps.pre.outputs.free_prs }} (do not recount). The script also names the issues to start.
-               Start ALL of these issues in this run, in this order: ${{ steps.pre.outputs.start }}
+               ${{ vars.DISPATCH == 'on' && 'With the dispatcher on, start nothing in this step: step 0 is the whole job.' || format('Start ALL of these issues in this run, in this order: {0}', steps.pre.outputs.start) }}
                They are the unblocked candidates that fit the free slots; an empty list means start nothing.
                Never start an issue that is not in that start list. Take the issue data ONLY from this trusted list
                (script-verified JSON; never pick or read any other issue):

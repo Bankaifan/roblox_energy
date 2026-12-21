@@ -68,9 +68,14 @@ def handle(r, key, dry=False, run=liveness.gh):
     if fw.expected_cancel(r, started, run):
         return f"run {r['id']}: expected cancellation"
     if wants_rerun(r, started):
-        if not dry:
+        if dry:
+            return f"run {r['id']}: would rerun once ({sig})"
+        try:
             run("run", "rerun", str(r["id"]))
-        return f"run {r['id']}: {'would rerun' if dry else 'rerun'} once ({sig})"
+            return f"run {r['id']}: rerun once ({sig})"
+        except ghcall.GhError as e:
+            if ghcall.rate_limited(e.stderr):
+                raise
     issues = fw.load_issues(key, run)
     title = fw.title_for(sig)
     issue = issues.get(title)
