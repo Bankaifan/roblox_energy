@@ -194,6 +194,13 @@ def test_stage_names_follow_flow_and_texts_are_fixed():
                                          "It stopped at stage: ci. Check that stage and the workflow runs.")
 
 
+def test_train_failure_names_the_merge_state_of_the_open_pr():
+    pr = {"number": 7, "mergeStateStatus": "BLOCKED"}
+    assert canary.fail_body(5, "train", pr).endswith(" PR #7 is open, merge state BLOCKED.")
+    assert canary.fail_body(5, "train", {"number": 7, "mergeStateStatus": "x\ny"}) == canary.fail_body(5, "train")
+    assert canary.fail_body(5, "ci", pr) == canary.fail_body(5, "ci")
+
+
 # --- trust and exemptions -----------------------------------------------------------------------------
 
 def test_signed_canary_issue_is_trusted_but_unsigned_is_not():
