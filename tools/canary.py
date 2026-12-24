@@ -92,7 +92,7 @@ def fail_body(number, stage, pr=None):
             f"It stopped at stage: {stage}. Check that stage and the workflow runs.")
     state = (pr or {}).get("mergeStateStatus")
     if stage == "train" and isinstance(state, str) and state.isalpha() and isinstance(pr.get("number"), int):
-        text += f" PR #{pr['number']} is open, merge state {state}."
+        text += f" PR #{pr['number']} is not merged, merge state {state}."
     return text
 
 
