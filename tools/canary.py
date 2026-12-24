@@ -81,15 +81,19 @@ def find_pr(number, run):
     """The newest PR of the canary issue: its `agent/<N>-` PR, or the merged batch PR that landed it (decision 0018:
     the member itself is then closed unmerged)."""
     prs = json.loads(run("pr", "list", "--state", "all", "--limit", "50", "--json",
-                         "number,createdAt,mergedAt,headRefName,labels,reviews,body"))
+                         "number,createdAt,mergedAt,headRefName,labels,reviews,body,mergeStateStatus"))
     mine = [p for p in prs if flow.issue_number(p) == number or (
         p.get("mergedAt") and p["headRefName"] == restart.BATCH_BRANCH and number in restart.own_issues(p.get("body")))]
     return max(mine, key=lambda p: p["createdAt"], default=None)
 
 
-def fail_body(number, stage):
-    return (f"The pipeline canary issue #{number} did not finish within {CHECK_AFTER_MIN} min. "
+def fail_body(number, stage, pr=None):
+    text = (f"The pipeline canary issue #{number} did not finish within {CHECK_AFTER_MIN} min. "
             f"It stopped at stage: {stage}. Check that stage and the workflow runs.")
+    state = (pr or {}).get("mergeStateStatus")
+    if stage == "train" and isinstance(state, str) and state.isalpha() and isinstance(pr.get("number"), int):
+        text += f" PR #{pr['number']} is open, merge state {state}."
+    return text
 
 
 def check(now, repo, key=None, run=ghcall.gh, author_bot=None):
@@ -114,7 +118,7 @@ def check(now, repo, key=None, run=ghcall.gh, author_bot=None):
     runs = json.loads(run("run", "list", "--branch", pr["headRefName"], "--limit", "50", "--json",
                           "workflowName,conclusion,createdAt,updatedAt")) if pr else []
     stage = stopped_stage(newest, pr, events, runs)
-    liveness.ensure_signed_issue(FAIL_TITLE, fail_body(number, stage), key, run)
+    liveness.ensure_signed_issue(FAIL_TITLE, fail_body(number, stage, pr), key, run)
     return "fail", stage
 
 
