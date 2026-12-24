@@ -65,6 +65,14 @@
     {
       "path": "tests/agent/test_train.py",
       "reason": "issue 367: test that a rate-limited train run exits 0 and a failed gh call still exits 1"
+    },
+    {
+      "path": "tools/canary.py",
+      "reason": "issue 523: the failure issue names the open PR and its merge state when the stop is at train; to be proposed to the template"
+    },
+    {
+      "path": "tests/agent/test_canary.py",
+      "reason": "issue 523: test for the train stall message in the canary failure issue"
     }
   ]
 }
