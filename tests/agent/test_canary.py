@@ -20,9 +20,10 @@ def ago(minutes):
 class FakeGh:
     def __init__(self, issues=(), prs=(), events=(), runs=()):
         self.issues, self.prs, self.events, self.runs = list(issues), list(prs), list(events), list(runs)
-        self.created = []
+        self.created, self.calls = [], []
 
     def __call__(self, *a):
+        self.calls.append(a)
         if a[:2] == ("issue", "list"):
             return json.dumps(self.issues)
         if a[:2] == ("issue", "create"):
@@ -194,9 +195,19 @@ def test_stage_names_follow_flow_and_texts_are_fixed():
                                          "It stopped at stage: ci. Check that stage and the workflow runs.")
 
 
-def test_train_failure_names_the_merge_state_of_the_open_pr():
+def test_check_wires_the_merge_state_into_the_train_failure_issue():
+    p = {**pr(reviews=[review("APPROVED", 10)]), "mergeStateStatus": "BLOCKED"}
+    gh = FakeGh(issues=[canary_issue(50)], prs=[p], events=[label_event("agent:dev", 45)], runs=[green()])
+    assert canary.check(NOW, "o/r", KEY, gh) == ("fail", "train")
+    (issue,) = failing(gh)
+    assert issue[issue.index("--body") + 1].count(" PR #7 is not merged, merge state BLOCKED.") == 1
+    (listing,) = [c for c in gh.calls if c[:2] == ("pr", "list")]
+    assert "mergeStateStatus" in listing[listing.index("--json") + 1].split(",")
+
+
+def test_train_failure_names_the_merge_state_of_the_unmerged_pr():
     pr = {"number": 7, "mergeStateStatus": "BLOCKED"}
-    assert canary.fail_body(5, "train", pr).endswith(" PR #7 is open, merge state BLOCKED.")
+    assert canary.fail_body(5, "train", pr).endswith(" PR #7 is not merged, merge state BLOCKED.")
     assert canary.fail_body(5, "train", {"number": 7, "mergeStateStatus": "x\ny"}) == canary.fail_body(5, "train")
     assert canary.fail_body(5, "ci", pr) == canary.fail_body(5, "ci")
 
