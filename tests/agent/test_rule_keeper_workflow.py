@@ -31,6 +31,14 @@ def test_allow_list_has_no_branch_commands_and_keeps_commit_and_push():
     assert "Bash(git push origin HEAD)" in ALLOWED
 
 
+def test_prompt_gh_pr_list_uses_only_simple_forms():
+    assert "--search" not in PROMPT
+    assert "head:" not in PROMPT
+    assert "gh pr list --state merged --limit 30;" not in PROMPT
+    assert "gh pr list --state open --json headRefName" in PROMPT
+    assert "Bash(gh pr list:*)" in ALLOWED
+
+
 def test_allow_list_is_exact_and_has_no_make_wildcard_or_rm():
     assert "make:*" not in ALLOWED
     assert "rm:*" not in ALLOWED
