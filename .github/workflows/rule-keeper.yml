@@ -77,8 +77,8 @@ jobs:
           allowed_bots: ${{ vars.AUTHOR_BOT }}
           prompt: |
             You are the rule keeper of ${{ github.repository }}. Read AGENTS.md, .agents/roles/*.md, tools/check/,
-            the last 30 merged PRs with reviews and comments (gh pr list --state merged --limit 30; gh pr view --comments)
-            and all PRs labeled parked. Look for:
+            the last 30 merged PRs with reviews and comments (one call each: `gh pr list --state merged --limit 30`, then
+            `gh pr view <number> --comments`) and all PRs labeled parked (`gh pr list --label parked`). Look for:
             1. rules a script could check (propose the script in tools/check/, remove the rule text),
             2. rules that never mattered (propose removal),
             3. repeated failures where a rule was missing,
@@ -90,8 +90,8 @@ jobs:
             counts; write "open" where a number is unknown. For each step, propose a script in tools/ (wired into the
             workflow before or instead of the model step) with the runs per week it affects. Template-managed files are
             not edited here; name them in the PR body.
-            If nothing is worth changing, do nothing. Otherwise first run `gh pr list --state open --search "head:agent/rule-keeper-"`
-            and stop if one is open. The workflow already created the branch `${{ steps.branch.outputs.branch }}` from main and
+            If nothing is worth changing, do nothing. Otherwise first run `gh pr list --state open --json headRefName`
+            (no quotes, pipe or --jq) and stop if a headRefName starts with agent/rule-keeper-. The workflow already created the branch `${{ steps.branch.outputs.branch }}` from main and
             checked it out: make the edits on it (do not create, switch or check out branches yourself), run exactly `make check`
             as the whole command (the allow rule is the exact string: no `2>&1`, pipe, `cd`, `-j`, other target or extra word;
             the tools are already installed: never `pip install`, no `&&`, `;` or redirects), commit, run `git push origin HEAD` and open ONE PR (English, ASCII title, body max 5 lines) with a reason per change.
