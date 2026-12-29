@@ -73,6 +73,14 @@
     {
       "path": "tests/agent/test_canary.py",
       "reason": "issue 523: test for the train stall message in the canary failure issue"
+    },
+    {
+      "path": "tests/agent/test_rule_keeper_workflow.py",
+      "reason": "issue 525: test that the rule-keeper prompt asks only for simple allowed gh pr list forms; to be proposed to the template"
+    },
+    {
+      "path": ".github/workflows/rule-keeper.yml",
+      "reason": "issue 525: the rule-keeper prompt asks for plain gh pr list calls the allow rule matches; to be proposed to the template"
     }
   ]
 }

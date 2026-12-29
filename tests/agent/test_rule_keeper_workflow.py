@@ -23,6 +23,14 @@ def test_prompt_uses_the_branch_and_never_creates_one():
     assert "steps.branch.outputs.branch" in PROMPT
 
 
+def test_prompt_gh_pr_list_calls_are_simple_allowed_forms():
+    calls = re.findall(r"gh pr list[^`\n]*", PROMPT)
+    assert calls
+    assert "Bash(gh pr list:*)" in ALLOWED
+    for call in calls:
+        assert not re.search(r"[\"|;&$><]|--search|--jq", call), call
+
+
 def test_allow_list_has_no_branch_commands_and_keeps_commit_and_push():
     assert "Bash(git:*)" not in ALLOWED
     for call in BRANCH_CALLS:
