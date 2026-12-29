@@ -6,8 +6,8 @@ security: the diff touches workflow `permissions:`, `allowedTools`, `allowed_bot
 
 CLI:
   risk.py classify [AGENTS_MD]   read a unified diff on stdin, print the level (AGENTS_MD: base file for the Limits section)
-  risk.py pr NUMBER              (env GH_TOKEN, GH_REPO, optional OWNER, AUTHOR_BOT) label the PR, publish the check run
-                                 `risk` (the job exits 0 either way; only the check run carries the gate). Only a PR that changes a file owned by OWNER in CODEOWNERS (the outsider boundary)
+  risk.py pr NUMBER              (env GH_TOKEN, GH_REPO, optional OWNER, AUTHOR_BOT) label the PR, publish the check run and
+                                 the commit status `risk` (the job exits 0 either way; only these two carry the gate). Only a PR that changes a file owned by OWNER in CODEOWNERS (the outsider boundary)
                                  waits for him: then `risk` fails until OWNER approved the head SHA. Every other `security`
                                  PR is gated by the AI security reviewer (status `security-review`) alone.
                                  Hard rule (decision 0017, rule 5): the PR of an intake slip (branch `agent/<N>-...` or
@@ -310,6 +310,9 @@ def run_pr(number):
     gh("api", f"repos/{repo}/check-runs", "-f", "name=risk", "-f", f"head_sha={sha}", "-f", "status=completed",
        "-f", f"conclusion={'success' if approved else 'failure'}", "-f", f"output[title]=risk: {level}",
        "-f", f"output[summary]={summary}")
+    # The same verdict as a commit status: GitHub attaches the check run to the oldest suite of the head and hides it when
+    # a second validate run replaces that suite ("Expected - waiting for status"), so an approved PR never merged.
+    set_status(repo, sha, "risk", "success" if approved else "failure", summary)
     # Only agent PRs with infra/security changes wait for the security reviewer; set once per head SHA.
     agent = norm(author) == norm(os.environ.get("AUTHOR_BOT")) and pr["head"]["ref"].startswith("agent/")
     statuses = json.loads(gh("api", f"repos/{repo}/commits/{sha}/statuses"))

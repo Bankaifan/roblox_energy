@@ -240,6 +240,21 @@ def test_run_pr_security_fails_until_owner_approves(monkeypatch, tmp_path):
     assert not _has(calls, "--add-label")
 
 
+def test_run_pr_publishes_risk_as_status_too(monkeypatch, tmp_path):
+    """GitHub hides a check run whose suite a newer validate run of the same head replaced; the status stays visible."""
+    calls = []
+    _setup_pr(monkeypatch, tmp_path, _pr_stub(calls, _pr(), diff_text=diff("src/a.py", "+x = 1")))
+    assert risk.run_pr("5") == 0
+    assert _has(calls, "context=risk", "state=success")
+    calls.clear()
+    owned = [{"filename": ".github/CODEOWNERS"}]
+    (tmp_path / ".github").mkdir()
+    (tmp_path / ".github" / "CODEOWNERS").write_text("/.github/CODEOWNERS @Bankaifan\n")
+    _setup_pr(monkeypatch, tmp_path, _pr_stub(calls, _pr(), diff_text=diff(".github/CODEOWNERS", "+/x @a"), files=owned))
+    assert risk.run_pr("5") == 0
+    assert _has(calls, "context=risk", "state=failure") and not _has(calls, "context=risk", "state=success")
+
+
 def test_run_pr_infra_agent_pending_and_stale_label_removed(monkeypatch, tmp_path):
     calls = []
     _setup_pr(monkeypatch, tmp_path, _pr_stub(calls, _pr(["risk:security"]), diff_text=diff("tools/status.py", "+x = 1")))
