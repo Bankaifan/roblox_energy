@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.26] - 2026-12-31
+- Der Rule-Keeper fragt `gh pr list` jetzt nur noch in einfachen, erlaubten Formen ab und wird nicht mehr abgelehnt.
+
 ## [0.25] - 2026-12-27
 - Booster wirken nicht mehr zusammen: Solange dein Turbo läuft, bringt die Sonnenstunde dir keine zusätzliche Erzeugung (nur ein Booster wirkt, wie im Bauplan).
 - Stamm-Anlagen gibt es nur noch einzeln und höchstens 3 pro Typ, die Zehnerpakete entfallen.
