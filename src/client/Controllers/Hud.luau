@@ -163,6 +163,28 @@ function Hud.build(net: Instance)
 	local languageListeners: { () -> () } = {}
 	-- A press before the profile has loaded (no attribute yet): the server ignores it, so it is sent again then.
 	local unsent = false
+	-- The server drops more than two SetLanguage messages a second (Net limit), so a quick press can be lost: after the
+	-- rate window the last chosen language is sent again until the saved attribute equals it.
+	local LANGUAGE_RESEND_SECONDS = 1.1
+	local LANGUAGE_RESEND_TRIES = 3
+	local presses = 0
+	-- The press count up to which the saved language has caught up; while it lags, older saved values are not followed.
+	local settled = 0
+	local function resendLanguage(press: number, tries: number)
+		task.delay(LANGUAGE_RESEND_SECONDS, function()
+			if press ~= presses or me:GetAttribute("Language") == nil then
+				return
+			end
+			if me:GetAttribute("Language") == lang then
+				settled = presses
+				return
+			end
+			(net:WaitForChild("SetLanguage") :: RemoteEvent):FireServer({ lang = lang })
+			if tries > 1 then
+				resendLanguage(press, tries - 1)
+			end
+		end)
+	end
 	local language = button(frame, "", nextOrder(), function()
 		lang = if lang == "en" then "de" else "en"
 		paint()
@@ -171,6 +193,8 @@ function Hud.build(net: Instance)
 		end
 		unsent = me:GetAttribute("Language") == nil
 		(net:WaitForChild("SetLanguage") :: RemoteEvent):FireServer({ lang = lang })
+		presses += 1
+		resendLanguage(presses, LANGUAGE_RESEND_TRIES)
 	end)
 	local coins = label(frame, nextOrder())
 	local rate = Instance.new("TextLabel")
@@ -456,6 +480,10 @@ function Hud.build(net: Instance)
 			unsent = false
 			if saved ~= lang then
 				(net:WaitForChild("SetLanguage") :: RemoteEvent):FireServer({ lang = lang })
+			end
+		elseif presses > settled then
+			if saved == lang then
+				settled = presses
 			end
 		elseif type(saved) == "string" and Locale.tables[saved] ~= nil and saved ~= lang then
 			lang = saved
