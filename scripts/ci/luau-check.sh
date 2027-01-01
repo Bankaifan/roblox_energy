@@ -33,6 +33,13 @@ if [ "$missing" = 1 ]; then
   fi
 fi
 
+# `economy` (project.mk): only the Lune economy script, run with the lune installed above (a separate make recipe
+# would not see the PATH set in this process).
+if [ "${1:-}" = economy ]; then
+  lune run scripts/economy
+  exit 0
+fi
+
 stylua --check src tests scripts sim
 selene src tests scripts sim
 lune run scripts/run-tests
