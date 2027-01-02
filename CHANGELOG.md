@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+## [0.27] - 2027-01-02
+- Wirtschaftsskript läuft in make check und bricht bei fehlenden Sim-Funktionen ab
+
 ## [0.26] - 2026-12-31
 - Der Rule-Keeper fragt `gh pr list` jetzt nur noch in einfachen, erlaubten Formen ab und wird nicht mehr abgelehnt.
 
